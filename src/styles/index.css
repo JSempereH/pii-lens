@@ -1,0 +1,652 @@
+@import "tailwindcss";
+@import "./fonts.css";
+
+@theme {
+  --font-sans: "Figtree Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Variable", "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ink-950: #05070c;
+  --color-ink-900: #070a12;
+  --color-ink-800: #0c111d;
+  --color-ink-700: #141b2b;
+
+  --color-azure-300: #93c5fd;
+  --color-azure-400: #60a5fa;
+  --color-azure-500: #3b82f6;
+  --color-azure-600: #2563eb;
+  --color-azure-700: #1d4ed8;
+
+  --animate-sheen: sheen 3.2s ease-in-out infinite;
+  --animate-float: float 9s ease-in-out infinite;
+
+  @keyframes sheen {
+    0% {
+      transform: translateX(-120%) skewX(-18deg);
+    }
+    60%,
+    100% {
+      transform: translateX(260%) skewX(-18deg);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-14px);
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ink-950);
+  }
+  body {
+    @apply bg-ink-950 font-sans text-slate-200 antialiased;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(60rem 38rem at 15% -10%, rgb(37 99 235 / 0.22), transparent 60%),
+      radial-gradient(48rem 32rem at 95% 8%, rgb(59 130 246 / 0.14), transparent 60%);
+    background-attachment: fixed;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  ::selection {
+    background: rgb(59 130 246 / 0.4);
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-azure-400;
+  }
+}
+
+@layer components {
+  /* Glass panel: translucent fill, hairline border, top highlight, soft blue glow. */
+  .glass {
+    @apply relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] backdrop-blur-xl;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.09),
+      0 20px 50px -20px rgb(0 0 0 / 0.8),
+      0 0 0 1px rgb(37 99 235 / 0.04);
+  }
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 40%);
+  }
+  /* Hairline accent along the top edge. */
+  .glass::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(96 165 250 / 0.7), transparent);
+  }
+
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl px-5 py-3 text-sm font-semibold text-white;
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 8px 24px -6px rgb(37 99 235 / 0.7);
+  }
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+    animation: var(--animate-sheen);
+  }
+  .btn-primary[disabled] {
+    @apply cursor-not-allowed opacity-60;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-slate-200 backdrop-blur transition hover:border-azure-400/50 hover:bg-white/[0.08];
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  }
+
+  .text-gradient {
+    background: linear-gradient(180deg, #ffffff 10%, #93c5fd 60%, #3b82f6 110%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Entity highlights, used in the review view and the masked preview. */
+  .hl {
+    @apply rounded-md px-1 py-0.5 font-medium text-white;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  }
+  .hl[data-confidence="medium"] {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+  /* Low confidence: dashed outline, so it reads as "check this one". */
+  .hl[data-confidence="low"] {
+    outline: 1px dashed rgb(255 255 255 / 0.6);
+    outline-offset: 1px;
+    box-shadow: none;
+  }
+  .hl-person {
+    background: rgb(59 130 246 / 0.38);
+  }
+  .hl-email {
+    background: rgb(34 211 238 / 0.3);
+  }
+  .hl-phone {
+    background: rgb(56 189 248 / 0.32);
+  }
+  .hl-address {
+    background: rgb(45 212 191 / 0.3);
+  }
+  .hl-org {
+    background: rgb(129 140 248 / 0.38);
+  }
+  .hl-date {
+    background: rgb(167 139 250 / 0.34);
+  }
+  .hl-id {
+    background: rgb(192 132 252 / 0.34);
+  }
+  .hl-iban {
+    background: rgb(99 102 241 / 0.45);
+  }
+  .hl-card {
+    background: rgb(139 92 246 / 0.42);
+  }
+  .hl-ip {
+    background: rgb(52 211 153 / 0.28);
+  }
+  .hl-url {
+    background: rgb(148 163 184 / 0.3);
+  }
+  .hl-custom {
+    background: rgb(226 232 240 / 0.24);
+  }
+
+  /* Form controls. */
+  .field {
+    @apply rounded-xl border border-white/10 bg-ink-900/70 px-3 py-2 text-sm text-slate-200 transition placeholder:text-slate-600 focus:border-azure-400/60 focus:ring-2 focus:ring-azure-500/30 focus:outline-none;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+  .field option {
+    background: var(--color-ink-800);
+  }
+
+  /* Confidence meter (a native <progress>, so no inline styles are needed). */
+  .meter {
+    @apply h-1.5 w-16 appearance-none overflow-hidden rounded-full;
+    background: rgb(255 255 255 / 0.1);
+  }
+  .meter::-webkit-progress-bar {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .meter::-webkit-progress-value {
+    background: linear-gradient(90deg, #3b82f6, #93c5fd);
+    border-radius: 9999px;
+  }
+  .meter::-moz-progress-bar {
+    background: linear-gradient(90deg, #3b82f6, #93c5fd);
+    border-radius: 9999px;
+  }
+  .meter[data-confidence="low"]::-webkit-progress-value {
+    background: #64748b;
+  }
+  .meter[data-confidence="low"]::-moz-progress-bar {
+    background: #64748b;
+  }
+}
+
+/* Hero demo: a scan line sweeps the record and each personal value is masked in turn. */
+@layer components {
+  .demo {
+    --cycle: 9s;
+  }
+  .demo-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3.5rem;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      rgb(96 165 250 / 0.22) 85%,
+      rgb(147 197 253 / 0.9)
+    );
+    background-size: 100% 100%;
+    border-bottom: 0;
+    animation: demo-beam var(--cycle) ease-in-out infinite;
+  }
+  /* The scan line reaches row n at about 0.5 + 0.8 n seconds into the loop. */
+  .demo-row-0 {
+    --d: 0.5s;
+  }
+  .demo-row-1 {
+    --d: 1.3s;
+  }
+  .demo-row-2 {
+    --d: 2.1s;
+  }
+  .demo-row-3 {
+    --d: 2.9s;
+  }
+  .demo-value {
+    display: inline-grid;
+    vertical-align: bottom;
+  }
+  .demo-value > * {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+  }
+  .demo-orig {
+    border-radius: 0.375rem;
+    padding: 0 0.25rem;
+    margin: 0 -0.25rem;
+    animation: demo-orig var(--cycle) ease-in-out infinite both;
+    animation-delay: var(--d);
+  }
+  .demo-mask {
+    border-radius: 0.375rem;
+    padding: 0 0.25rem;
+    margin: 0 -0.25rem;
+    color: #fff;
+    background: linear-gradient(180deg, #2563eb, #1d4ed8);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      0 0 18px rgb(59 130 246 / 0.55);
+    opacity: 0;
+    animation: demo-mask var(--cycle) ease-in-out infinite both;
+    animation-delay: var(--d);
+  }
+  .demo-chip-a,
+  .demo-chip-b {
+    animation: var(--cycle) ease-in-out infinite both;
+  }
+  .demo-chip-a {
+    animation-name: demo-chip-a;
+  }
+  .demo-chip-b {
+    opacity: 0;
+    animation-name: demo-chip-b;
+  }
+  @keyframes demo-beam {
+    0% {
+      top: -3.5rem;
+      opacity: 0;
+    }
+    4% {
+      opacity: 1;
+    }
+    40% {
+      top: 100%;
+      opacity: 1;
+    }
+    44%,
+    100% {
+      top: 100%;
+      opacity: 0;
+    }
+  }
+  @keyframes demo-orig {
+    0% {
+      background: transparent;
+      opacity: 1;
+    }
+    6%,
+    16% {
+      background: rgb(59 130 246 / 0.4);
+      opacity: 1;
+    }
+    22%,
+    88% {
+      background: rgb(59 130 246 / 0.4);
+      opacity: 0;
+    }
+    96%,
+    100% {
+      background: transparent;
+      opacity: 1;
+    }
+  }
+  @keyframes demo-mask {
+    0%,
+    16% {
+      opacity: 0;
+      filter: blur(5px);
+    }
+    22%,
+    88% {
+      opacity: 1;
+      filter: blur(0);
+    }
+    96%,
+    100% {
+      opacity: 0;
+      filter: blur(5px);
+    }
+  }
+  @keyframes demo-chip-a {
+    0%,
+    38% {
+      opacity: 1;
+    }
+    44%,
+    92% {
+      opacity: 0;
+    }
+    98%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes demo-chip-b {
+    0%,
+    38% {
+      opacity: 0;
+    }
+    44%,
+    92% {
+      opacity: 1;
+    }
+    98%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* A value that has just been found: its highlight fades in, then its mask wipes in. */
+  .hl-in {
+    animation: hl-in 0.35s ease-out both;
+  }
+  .hl-pop {
+    animation: hl-pop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s both;
+  }
+  @keyframes hl-in {
+    from {
+      background-color: transparent;
+    }
+  }
+  @keyframes hl-pop {
+    0% {
+      clip-path: inset(0 100% 0 0);
+      filter: brightness(2.2);
+    }
+    100% {
+      clip-path: inset(0 0 0 0);
+      filter: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-orig {
+    opacity: 0;
+    background: transparent;
+  }
+  .demo-mask {
+    opacity: 1;
+    filter: none;
+  }
+  .demo-chip-a {
+    opacity: 0;
+  }
+  .demo-chip-b {
+    opacity: 1;
+  }
+  .demo-beam {
+    display: none;
+  }
+  .btn-primary::after,
+  .hl-pop,
+  .hl-in,
+  .demo-orig,
+  .demo-mask,
+  .demo-chip-a,
+  .demo-chip-b,
+  [class*="animate-"] {
+    animation: none !important;
+  }
+}
+
+/* A finding the user chose to ignore: shown, but struck through and not masked. */
+.hl-rejected {
+  opacity: 0.55;
+  text-decoration: line-through;
+  background: transparent;
+  outline: 1px dashed rgb(148 163 184 / 0.5);
+}
+
+/* Design: Media Lab style, white page, black ink, hard edges. Tag colours are kept. */
+/* The page sets data-theme="lab" in index.html. The Tailwind colour variables the components
+ * already use are remapped to black and white, then the glass look is flattened. */
+:root[data-theme="lab"] {
+  --font-display: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Media Lab, light: white page, black ink, hard edges, no gradients. */
+:root[data-theme="lab"] {
+  color-scheme: light;
+  --color-white: #000;
+  --color-ink-950: #fff;
+  --color-ink-900: #fff;
+  --color-ink-800: #f2f2f2;
+  --color-ink-700: #e5e5e5;
+  --color-slate-200: #111;
+  --color-slate-300: #222;
+  --color-slate-400: #444;
+  --color-slate-500: #595959;
+  --color-slate-600: #6b6b6b;
+  /* Status colours, darkened so they stay legible on white (WCAG AA). */
+  --color-red-300: #b3261e;
+  --color-red-400: #c62828;
+  --color-amber-200: #7a4b00;
+  --color-amber-300: #8a5a00;
+  --color-amber-400: #b26a00;
+  --color-emerald-300: #0a6b3d;
+  --color-emerald-400: #127a47;
+  --color-azure-300: #000;
+  --color-azure-400: #000;
+  --color-azure-500: #000;
+  --color-azure-600: #000;
+  --color-azure-700: #000;
+  --lab-fg: #000;
+  --lab-bg: #fff;
+}
+
+:root[data-theme="lab"] {
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-full: 0;
+}
+
+:root[data-theme="lab"] body {
+  background-image: none;
+  letter-spacing: -0.005em;
+}
+
+:root[data-theme="lab"]::selection,
+:root[data-theme="lab"] ::selection {
+  background: #000;
+  color: #fff;
+}
+
+/* Flat panels. */
+:root[data-theme="lab"] .glass {
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+  border: 1px solid var(--lab-fg);
+}
+
+:root[data-theme="lab"] .glass::before,
+:root[data-theme="lab"] .glass::after {
+  display: none;
+}
+
+/* Buttons. */
+:root[data-theme="lab"] .btn-primary {
+  background: var(--lab-fg);
+  color: var(--lab-bg);
+  box-shadow: none;
+  border: 1px solid var(--lab-fg);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+}
+
+:root[data-theme="lab"] .btn-primary::after {
+  display: none;
+}
+
+:root[data-theme="lab"] .btn-ghost {
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+  border: 1px solid var(--lab-fg);
+  color: var(--lab-fg);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+}
+
+:root[data-theme="lab"] .btn-ghost:hover {
+  background: #000;
+  color: #fff;
+}
+
+/* Fields. */
+:root[data-theme="lab"] .field {
+  background: transparent;
+  box-shadow: none;
+  border: 1px solid var(--lab-fg);
+}
+
+:root[data-theme="lab"] .field:focus {
+  outline: 2px solid var(--lab-fg);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Headlines. */
+:root[data-theme="lab"] .text-gradient {
+  background: none;
+  color: var(--color-white);
+  -webkit-text-fill-color: currentcolor;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+/* Tags keep their colours; on white they need dark text. */
+:root[data-theme="lab"] .hl {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-theme="lab"] .hl {
+  color: #000;
+}
+
+/* Meter and pills lose their gradient. */
+:root[data-theme="lab"] .meter::-webkit-progress-value {
+  background: var(--lab-fg);
+}
+
+:root[data-theme="lab"] .meter::-moz-progress-bar {
+  background: var(--lab-fg);
+}
+
+/* Hero demo per variant: the mask is a redaction bar. */
+:root[data-theme="lab"] .demo-mask {
+  background: var(--lab-fg);
+  color: var(--lab-bg);
+  box-shadow: none;
+  border-radius: 0;
+}
+
+:root[data-theme="lab"] .demo-orig {
+  border-radius: 0;
+}
+
+:root[data-theme="lab"] .demo-beam {
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.08) 85%, #000);
+}
+
+:root[data-theme="lab"] .demo-orig {
+  animation-name: demo-orig-lab;
+}
+
+@keyframes demo-orig-lab {
+  0% {
+    background: transparent;
+    opacity: 1;
+  }
+  6%,
+  16% {
+    background: #ffe94d;
+    opacity: 1;
+  }
+  22%,
+  88% {
+    background: #ffe94d;
+    opacity: 0;
+  }
+  96%,
+  100% {
+    background: transparent;
+    opacity: 1;
+  }
+}
+
+/* Black and white "bits" loader (BitsLoader.tsx): squares flipping like data being processed. */
+.bits {
+  display: inline-grid;
+  grid-template-columns: repeat(5, 3px);
+  gap: 1px;
+  vertical-align: middle;
+}
+.bits i {
+  width: 3px;
+  height: 3px;
+  background: #fff;
+  animation: bit-flip 1.3s steps(1, end) infinite;
+}
+@keyframes bit-flip {
+  0%,
+  100% {
+    background: #fff;
+  }
+  35% {
+    background: #000;
+  }
+  60% {
+    background: #fff;
+  }
+  80% {
+    background: #000;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bits i {
+    animation: none;
+  }
+  .bits i:nth-child(2n) {
+    background: #000;
+  }
+}

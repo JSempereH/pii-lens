@@ -1,0 +1,36 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+*.tsbuildinfo
+.DS_Store
+.env*
+
+# eval (Python)
+eval/.venv
+eval/__pycache__
+**/__pycache__
+.pytest_cache
+.ruff_cache
+*.egg-info
+eval/data/raw
+eval/out
+eval/data
+eval/results/predictions_*.jsonl
+eval/.model-cache
+# Third-party evaluation data (see eval/external/manifest.json), fetched by eval/external/fetch.py
+eval/.external-data
+# Not kept in the repository: Nemotron is too large for GitHub (150 MB), and both test splits contain
+# synthetic key-like strings that GitHub push protection reports as secrets. fetch.py downloads them
+# and checks the hash.
+eval/datasets/nemotron-pii/test.parquet
+eval/datasets/gretel-pii-masking-en/test.parquet
+
+# OCR language data, downloaded and hash-checked by scripts/fetch-ocr-data.mjs
+public/ocr/
+
+# Desktop app (Rust build output, the frontend built for it)
+desktop/target
+desktop/.venv
+dist-desktop

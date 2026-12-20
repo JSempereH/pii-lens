@@ -1,0 +1,1091 @@
+{
+ "nemotron-pii": {
+  "masked_spans": 4689,
+  "kinds": {
+   "match": 3070,
+   "unmapped": 1301,
+   "nothing": 189,
+   "retyped": 129
+  },
+  "share_nothing": 0.04030710172744722,
+  "by_type": {
+   "ADDRESS": {
+    "unmapped": 308,
+    "match": 325,
+    "retyped": 70,
+    "nothing": 16
+   },
+   "CREDIT_CARD": {
+    "match": 116,
+    "unmapped": 5,
+    "retyped": 1
+   },
+   "DATE": {
+    "match": 194,
+    "unmapped": 764,
+    "nothing": 1
+   },
+   "EMAIL": {
+    "match": 556
+   },
+   "IBAN": {
+    "unmapped": 4
+   },
+   "ID_NUMBER": {
+    "match": 78,
+    "unmapped": 3,
+    "nothing": 6
+   },
+   "IP": {
+    "match": 81,
+    "nothing": 10
+   },
+   "ORG": {
+    "nothing": 137,
+    "match": 349,
+    "unmapped": 29,
+    "retyped": 42
+   },
+   "PERSON": {
+    "match": 663,
+    "unmapped": 64,
+    "retyped": 13,
+    "nothing": 13
+   },
+   "PHONE": {
+    "match": 328,
+    "unmapped": 123,
+    "nothing": 5,
+    "retyped": 2
+   },
+   "URL": {
+    "match": 380,
+    "retyped": 1,
+    "nothing": 1,
+    "unmapped": 1
+   }
+  },
+  "by_source": {
+   "model": {
+    "match": 1297,
+    "nothing": 164,
+    "unmapped": 401,
+    "retyped": 125
+   },
+   "rule:email.basic": {
+    "match": 556
+   },
+   "rule:date.iso": {
+    "match": 194,
+    "unmapped": 336
+   },
+   "rule:url.scheme-or-www": {
+    "match": 380,
+    "retyped": 1,
+    "nothing": 1,
+    "unmapped": 1
+   },
+   "rule:date.numeric": {
+    "unmapped": 330
+   },
+   "rule:phone.nanp": {
+    "match": 187,
+    "unmapped": 11
+   },
+   "rule:phone.international": {
+    "unmapped": 52,
+    "match": 72,
+    "nothing": 3
+   },
+   "rule:card.luhn": {
+    "match": 116,
+    "unmapped": 5,
+    "retyped": 1
+   },
+   "rule:id.us-ssn": {
+    "match": 77,
+    "unmapped": 2,
+    "nothing": 6
+   },
+   "rule:ip.v4": {
+    "match": 58,
+    "nothing": 7
+   },
+   "rule:date.text-mdy": {
+    "unmapped": 57
+   },
+   "rule:phone.context-digits": {
+    "match": 51
+   },
+   "rule:phone.trunk-zero": {
+    "unmapped": 30,
+    "retyped": 1,
+    "match": 13
+   },
+   "rule:date.text-dmy": {
+    "unmapped": 37,
+    "nothing": 1
+   },
+   "rule:phone.es-national": {
+    "unmapped": 30,
+    "nothing": 2,
+    "retyped": 1,
+    "match": 2
+   },
+   "rule:ip.v6": {
+    "match": 23,
+    "nothing": 3
+   },
+   "rule:postal.keyword": {
+    "match": 21
+   },
+   "rule:postal.us-zip": {
+    "match": 17,
+    "nothing": 1
+   },
+   "rule:date.month-year": {
+    "unmapped": 4
+   },
+   "rule:iban.mod97": {
+    "unmapped": 4
+   },
+   "rule:phone.fr-national": {
+    "match": 3
+   },
+   "rule:postal.ca": {
+    "nothing": 1,
+    "match": 1
+   },
+   "rule:postal.keyword-after": {
+    "match": 1
+   },
+   "rule:id.es-cif": {
+    "unmapped": 1
+   },
+   "rule:id.es-dni": {
+    "match": 1
+   }
+  },
+  "top_unlabeled_texts": {
+   "ORG": [
+    [
+     "access control systems",
+     11
+    ],
+    [
+     "human resources department",
+     7
+    ],
+    [
+     "toyota",
+     6
+    ],
+    [
+     "google",
+     5
+    ],
+    [
+     "adobe",
+     4
+    ],
+    [
+     "emergency medical supplies",
+     3
+    ],
+    [
+     "swift bic",
+     3
+    ],
+    [
+     "facebook",
+     3
+    ],
+    [
+     "twitter",
+     3
+    ],
+    [
+     "swift",
+     3
+    ],
+    [
+     "environmental protection agency",
+     2
+    ],
+    [
+     "team a",
+     2
+    ]
+   ],
+   "ADDRESS": [
+    [
+     "repair",
+     1
+    ],
+    [
+     "s street",
+     1
+    ],
+    [
+     "12345",
+     1
+    ],
+    [
+     "almonds",
+     1
+    ],
+    [
+     "north america",
+     1
+    ],
+    [
+     "street",
+     1
+    ],
+    [
+     "europe",
+     1
+    ],
+    [
+     "loratadine",
+     1
+    ],
+    [
+     "a1b2c3",
+     1
+    ],
+    [
+     "witness",
+     1
+    ],
+    [
+     "county",
+     1
+    ],
+    [
+     "main gate",
+     1
+    ]
+   ],
+   "PHONE": [
+    [
+     "987654321",
+     2
+    ],
+    [
+     "0005912487",
+     1
+    ],
+    [
+     "+49 30 8305-0",
+     1
+    ],
+    [
+     "007-123-456-789",
+     1
+    ]
+   ],
+   "IP": [
+    [
+     "203.14.175.1",
+     2
+    ],
+    [
+     "0.0.0.0",
+     2
+    ],
+    [
+     "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+     1
+    ],
+    [
+     "2a02:4d60:1031:4c3f::85e1",
+     1
+    ],
+    [
+     "2a02:4d60::85e1",
+     1
+    ],
+    [
+     "255.255.255.0",
+     1
+    ],
+    [
+     "8.8.8.8",
+     1
+    ],
+    [
+     "8.8.4.4",
+     1
+    ]
+   ],
+   "URL": [
+    [
+     "https://api.adobe.com/creative-cloud",
+     1
+    ]
+   ],
+   "PERSON": [
+    [
+     "smith",
+     2
+    ],
+    [
+     "madam",
+     2
+    ],
+    [
+     "hereby",
+     2
+    ],
+    [
+     "malika abdurakhmanov",
+     2
+    ],
+    [
+     "j",
+     1
+    ],
+    [
+     "doe, a",
+     1
+    ],
+    [
+     "swift",
+     1
+    ],
+    [
+     "swift bic",
+     1
+    ],
+    [
+     "kpis",
+     1
+    ]
+   ],
+   "ID_NUMBER": [
+    [
+     "257-43-8620",
+     1
+    ],
+    [
+     "355-01-5788",
+     1
+    ],
+    [
+     "380-93-8212",
+     1
+    ],
+    [
+     "249-14-6231",
+     1
+    ],
+    [
+     "526-36-2134",
+     1
+    ],
+    [
+     "064-95-5295",
+     1
+    ]
+   ],
+   "DATE": [
+    [
+     "15 oct 2026",
+     1
+    ]
+   ]
+  }
+ },
+ "gretel-pii-masking-en": {
+  "masked_spans": 3297,
+  "kinds": {
+   "unmapped": 331,
+   "nothing": 325,
+   "match": 2449,
+   "retyped": 192
+  },
+  "share_nothing": 0.09857446163178647,
+  "by_type": {
+   "ADDRESS": {
+    "match": 494,
+    "unmapped": 26,
+    "retyped": 31,
+    "nothing": 37
+   },
+   "CREDIT_CARD": {
+    "match": 111,
+    "unmapped": 2
+   },
+   "DATE": {
+    "unmapped": 265,
+    "match": 488,
+    "nothing": 126
+   },
+   "EMAIL": {
+    "match": 208
+   },
+   "IBAN": {
+    "unmapped": 2,
+    "retyped": 1
+   },
+   "ID_NUMBER": {
+    "unmapped": 1,
+    "match": 249,
+    "nothing": 2
+   },
+   "IP": {
+    "match": 178,
+    "nothing": 4
+   },
+   "ORG": {
+    "retyped": 37,
+    "match": 20,
+    "nothing": 84,
+    "unmapped": 1
+   },
+   "PERSON": {
+    "nothing": 67,
+    "retyped": 107,
+    "match": 544,
+    "unmapped": 10
+   },
+   "PHONE": {
+    "match": 157,
+    "unmapped": 24,
+    "retyped": 16,
+    "nothing": 2
+   },
+   "URL": {
+    "nothing": 3
+   }
+  },
+  "by_source": {
+   "model": {
+    "nothing": 188,
+    "retyped": 175,
+    "match": 978,
+    "unmapped": 37
+   },
+   "rule:date.iso": {
+    "match": 488,
+    "unmapped": 119,
+    "nothing": 85
+   },
+   "rule:email.basic": {
+    "match": 208
+   },
+   "rule:id.us-ssn": {
+    "match": 194
+   },
+   "rule:ip.v4": {
+    "match": 158,
+    "nothing": 4
+   },
+   "rule:card.luhn": {
+    "match": 111,
+    "unmapped": 2
+   },
+   "rule:date.numeric": {
+    "unmapped": 60,
+    "nothing": 19
+   },
+   "rule:date.text-mdy": {
+    "unmapped": 53,
+    "nothing": 15
+   },
+   "rule:phone.international": {
+    "match": 60,
+    "nothing": 1
+   },
+   "rule:id.keyword": {
+    "match": 55,
+    "nothing": 2
+   },
+   "rule:postal.digits-city": {
+    "match": 47
+   },
+   "rule:phone.trunk-zero": {
+    "unmapped": 8,
+    "match": 31,
+    "retyped": 6
+   },
+   "rule:phone.nanp": {
+    "match": 39,
+    "nothing": 1
+   },
+   "rule:date.text-dmy": {
+    "unmapped": 33,
+    "nothing": 4
+   },
+   "rule:phone.context-digits": {
+    "match": 26
+   },
+   "rule:phone.es-national": {
+    "unmapped": 16,
+    "retyped": 10
+   },
+   "rule:ip.v6": {
+    "match": 20
+   },
+   "rule:postal.ca": {
+    "match": 16
+   },
+   "rule:postal.uk": {
+    "match": 13
+   },
+   "rule:url.scheme-or-www": {
+    "nothing": 3
+   },
+   "rule:postal.keyword": {
+    "match": 3
+   },
+   "rule:date.month-year": {
+    "nothing": 3
+   },
+   "rule:iban.mod97": {
+    "unmapped": 2,
+    "retyped": 1
+   },
+   "rule:id.es-cif": {
+    "unmapped": 1
+   },
+   "rule:postal.us-zip": {
+    "match": 1
+   },
+   "rule:phone.fr-national": {
+    "match": 1
+   }
+  },
+  "top_unlabeled_texts": {
+   "PERSON": [
+    [
+     "john doe",
+     13
+    ],
+    [
+     "jane doe",
+     6
+    ],
+    [
+     "bill to",
+     5
+    ],
+    [
+     "shipper",
+     3
+    ],
+    [
+     "jane",
+     3
+    ],
+    [
+     "a. patel",
+     2
+    ],
+    [
+     "bill",
+     2
+    ],
+    [
+     "jane smith",
+     2
+    ],
+    [
+     "waybill",
+     2
+    ],
+    [
+     "smith",
+     2
+    ],
+    [
+     "natasha warren",
+     1
+    ],
+    [
+     "dob",
+     1
+    ]
+   ],
+   "DATE": [
+    [
+     "2023-01-01",
+     16
+    ],
+    [
+     "2023-03-15",
+     15
+    ],
+    [
+     "2023-12-31",
+     6
+    ],
+    [
+     "2023-06-15",
+     5
+    ],
+    [
+     "2023-03-14",
+     5
+    ],
+    [
+     "2022-10-15",
+     4
+    ],
+    [
+     "2022-01-01",
+     3
+    ],
+    [
+     "01/01/2023",
+     3
+    ],
+    [
+     "january 1, 2023",
+     2
+    ],
+    [
+     "2023-01-15",
+     2
+    ],
+    [
+     "03/15/2023",
+     2
+    ],
+    [
+     "12/31/2023",
+     2
+    ]
+   ],
+   "URL": [
+    [
+     "tps://example.com/image.jpg)\n",
+     1
+    ],
+    [
+     "tps://example.com/unsubscribe)\n",
+     1
+    ],
+    [
+     "www.ourwebsite.com/track](http://www.ourwebsite.com/track)",
+     1
+    ]
+   ],
+   "ORG": [
+    [
+     "disclosing party",
+     9
+    ],
+    [
+     "receiving party",
+     7
+    ],
+    [
+     "hipaa",
+     3
+    ],
+    [
+     "department of public health",
+     2
+    ],
+    [
+     "issuing authority",
+     2
+    ],
+    [
+     "timestamp",
+     2
+    ],
+    [
+     "incident response team",
+     2
+    ],
+    [
+     "borrower",
+     2
+    ],
+    [
+     "valid",
+     2
+    ],
+    [
+     "department of consumer affairs",
+     1
+    ],
+    [
+     "cropplan",
+     1
+    ],
+    [
+     "bank of america",
+     1
+    ]
+   ],
+   "ADDRESS": [
+    [
+     "united states",
+     4
+    ],
+    [
+     "pending",
+     3
+    ],
+    [
+     "main st",
+     2
+    ],
+    [
+     "anytown",
+     2
+    ],
+    [
+     "new york",
+     2
+    ],
+    [
+     "rotterdam",
+     2
+    ],
+    [
+     "waybill",
+     2
+    ],
+    [
+     "oak ave",
+     1
+    ],
+    [
+     "shipper's address",
+     1
+    ],
+    [
+     "lake chelsea logistics",
+     1
+    ],
+    [
+     "consignee",
+     1
+    ],
+    [
+     "loading",
+     1
+    ]
+   ],
+   "IP": [
+    [
+     "61.100.242.209",
+     1
+    ],
+    [
+     "255.255.255.0",
+     1
+    ],
+    [
+     "66.12.77.156",
+     1
+    ],
+    [
+     "66.12.77.254",
+     1
+    ]
+   ],
+   "PHONE": [
+    [
+     "0000000000000001",
+     1
+    ],
+    [
+     "1-800-123-4567",
+     1
+    ]
+   ],
+   "ID_NUMBER": [
+    [
+     "123456789",
+     1
+    ],
+    [
+     "p123456789",
+     1
+    ]
+   ]
+  }
+ },
+ "multigrascco": {
+  "masked_spans": 3441,
+  "kinds": {
+   "match": 2752,
+   "nothing": 513,
+   "unmapped": 38,
+   "retyped": 138
+  },
+  "share_nothing": 0.14908456843940715,
+  "by_type": {
+   "ADDRESS": {
+    "nothing": 101,
+    "match": 272,
+    "retyped": 93,
+    "unmapped": 1
+   },
+   "CREDIT_CARD": {
+    "retyped": 2
+   },
+   "DATE": {
+    "match": 1417,
+    "nothing": 2
+   },
+   "EMAIL": {
+    "match": 3
+   },
+   "IBAN": {
+    "nothing": 1
+   },
+   "ID_NUMBER": {
+    "unmapped": 2
+   },
+   "ORG": {
+    "nothing": 210,
+    "match": 90,
+    "retyped": 29,
+    "unmapped": 9
+   },
+   "PERSON": {
+    "match": 906,
+    "nothing": 199,
+    "unmapped": 20,
+    "retyped": 14
+   },
+   "PHONE": {
+    "match": 64,
+    "unmapped": 6
+   }
+  },
+  "by_source": {
+   "model": {
+    "match": 1185,
+    "nothing": 506,
+    "unmapped": 30,
+    "retyped": 133
+   },
+   "rule:date.numeric": {
+    "match": 1373,
+    "nothing": 2
+   },
+   "rule:postal.digits-city": {
+    "match": 83,
+    "retyped": 2
+   },
+   "rule:date.month-year": {
+    "match": 24
+   },
+   "rule:phone.trunk-zero": {
+    "match": 13,
+    "unmapped": 6
+   },
+   "rule:phone.international": {
+    "match": 19
+   },
+   "rule:phone.nanp": {
+    "match": 11
+   },
+   "rule:phone.fr-national": {
+    "match": 11
+   },
+   "rule:phone.context-digits": {
+    "match": 10
+   },
+   "rule:date.text-dmy": {
+    "match": 10
+   },
+   "rule:date.iso": {
+    "match": 6
+   },
+   "rule:postal.ca": {
+    "nothing": 4
+   },
+   "rule:date.text-mdy": {
+    "match": 4
+   },
+   "rule:email.basic": {
+    "match": 3
+   },
+   "rule:card.luhn": {
+    "retyped": 2
+   },
+   "rule:id.us-ssn": {
+    "unmapped": 2
+   },
+   "rule:iban.mod97": {
+    "nothing": 1
+   },
+   "rule:postal.us-zip": {
+    "retyped": 1
+   }
+  },
+  "top_unlabeled_texts": {
+   "ADDRESS": [
+    [
+     "m0g2r0",
+     3
+    ],
+    [
+     "thorax",
+     3
+    ],
+    [
+     "stade",
+     3
+    ],
+    [
+     "pankreaskopf",
+     2
+    ],
+    [
+     "psychiatric hospital",
+     2
+    ],
+    [
+     "colon",
+     2
+    ],
+    [
+     "port",
+     2
+    ],
+    [
+     "tannenbaum",
+     2
+    ],
+    [
+     "dresde",
+     2
+    ],
+    [
+     "risperdal",
+     2
+    ],
+    [
+     "côlon",
+     2
+    ],
+    [
+     "a . cerebri media",
+     1
+    ]
+   ],
+   "ORG": [
+    [
+     "onkologie",
+     4
+    ],
+    [
+     "lonquex",
+     3
+    ],
+    [
+     "ditec",
+     3
+    ],
+    [
+     "zyrtec",
+     3
+    ],
+    [
+     "oncology",
+     3
+    ],
+    [
+     "oncologie",
+     3
+    ],
+    [
+     "folfox",
+     3
+    ],
+    [
+     "centre médico-psychologique",
+     3
+    ],
+    [
+     "med",
+     2
+    ],
+    [
+     "poliklinik",
+     2
+    ],
+    [
+     "aloka",
+     2
+    ],
+    [
+     "clinic",
+     2
+    ]
+   ],
+   "PERSON": [
+    [
+     "kollegin",
+     9
+    ],
+    [
+     "m",
+     7
+    ],
+    [
+     "risperdal",
+     5
+    ],
+    [
+     "babinski",
+     4
+    ],
+    [
+     "gray",
+     4
+    ],
+    [
+     "gauche",
+     4
+    ],
+    [
+     "gouttes",
+     4
+    ],
+    [
+     "besoin",
+     4
+    ],
+    [
+     "kollege",
+     3
+    ],
+    [
+     "hashimoto",
+     3
+    ],
+    [
+     "taflotan",
+     2
+    ],
+    [
+     "fr",
+     2
+    ]
+   ],
+   "IBAN": [
+    [
+     "nb2004 high risk mit topo",
+     1
+    ]
+   ],
+   "DATE": [
+    [
+     "5/10/16",
+     2
+    ]
+   ]
+  }
+ }
+}

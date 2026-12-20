@@ -1,0 +1,8 @@
+[workspace]
+resolver = "3"
+members = ["gliner", "app"]
+
+[profile.release]
+# The model runs here; the default release profile is already optimized. Smaller binaries:
+strip = true
+lto = "thin"

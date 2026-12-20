@@ -1,0 +1,1462 @@
+{
+ "nemotron-pii|none": {
+  "documents": 1000,
+  "typed_scope": {
+   "char_recall": {
+    "value": 0.6725406405568527,
+    "lo": 0.6508966213407755,
+    "hi": 0.6914784164616417
+   },
+   "char_precision": {
+    "value": 0.8208115277080794,
+    "lo": 0.8047146788514461,
+    "hi": 0.835630889163046
+   },
+   "entity_recall": {
+    "value": 0.4443609022556391,
+    "lo": 0.4244678122595537,
+    "hi": 0.46763925729442973
+   },
+   "entity_precision": {
+    "value": 0.656180606957809,
+    "lo": 0.6343843843843844,
+    "hi": 0.67885412740294
+   },
+   "entity_f1": {
+    "value": 0.5298864315600718,
+    "lo": 0.5117532564755203,
+    "hi": 0.5499547238152731
+   },
+   "strict_f1": {
+    "value": 0.5263000597728632,
+    "lo": 0.5083592247373871,
+    "hi": 0.5461598138091545
+   },
+   "_counts": {
+    "gold_entities": 3990.0,
+    "predicted_entities": 2702.0
+   }
+  },
+  "ms_per_doc_median": 0.1285090000000082,
+  "by_original_label": {
+   "first_name": {
+    "spans": 781,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "date": {
+    "spans": 683,
+    "char_recall": 0.9171377361091962,
+    "span_touched": 0.9136163982430454
+   },
+   "email": {
+    "spans": 558,
+    "char_recall": 0.9969429347826086,
+    "span_touched": 0.996415770609319
+   },
+   "last_name": {
+    "spans": 532,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "company_name": {
+    "spans": 514,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "url": {
+    "spans": 380,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "occupation": {
+    "spans": 378,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "phone_number": {
+    "spans": 262,
+    "char_recall": 0.9725291131681099,
+    "span_touched": 0.9732824427480916
+   },
+   "country": {
+    "spans": 252,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "time": {
+    "spans": 246,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "customer_id": {
+    "spans": 204,
+    "char_recall": 0.052008238928939236,
+    "span_touched": 0.05392156862745098
+   },
+   "date_of_birth": {
+    "spans": 194,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "account_number": {
+    "spans": 182,
+    "char_recall": 0.16311216429699843,
+    "span_touched": 0.15384615384615385
+   },
+   "street_address": {
+    "spans": 166,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "user_name": {
+    "spans": 164,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "state": {
+    "spans": 160,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "city": {
+    "spans": 160,
+    "char_recall": 0.0045385779122541605,
+    "span_touched": 0.00625
+   },
+   "date_time": {
+    "spans": 128,
+    "char_recall": 0.5224187577128754,
+    "span_touched": 0.9921875
+   },
+   "medical_record_number": {
+    "spans": 120,
+    "char_recall": 0.30324623911322246,
+    "span_touched": 0.325
+   },
+   "credit_debit_card": {
+    "spans": 118,
+    "char_recall": 0.9899772209567198,
+    "span_touched": 0.9830508474576272
+   },
+   "language": {
+    "spans": 118,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "education_level": {
+    "spans": 114,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "health_plan_beneficiary_number": {
+    "spans": 110,
+    "char_recall": 0.11284840244731476,
+    "span_touched": 0.14545454545454545
+   },
+   "employment_status": {
+    "spans": 105,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "biometric_identifier": {
+    "spans": 100,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "race_ethnicity": {
+    "spans": 91,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "gender": {
+    "spans": 89,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "employee_id": {
+    "spans": 83,
+    "char_recall": 0.010638297872340425,
+    "span_touched": 0.012048192771084338
+   },
+   "religious_belief": {
+    "spans": 77,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "coordinate": {
+    "spans": 74,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "fax_number": {
+    "spans": 74,
+    "char_recall": 0.9869215291750503,
+    "span_touched": 0.9864864864864865
+   },
+   "age": {
+    "spans": 71,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "ssn": {
+    "spans": 71,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "political_view": {
+    "spans": 71,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "password": {
+    "spans": 70,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "bank_routing_number": {
+    "spans": 70,
+    "char_recall": 0.5285714285714286,
+    "span_touched": 0.5285714285714286
+   },
+   "county": {
+    "spans": 64,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "pin": {
+    "spans": 64,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "blood_type": {
+    "spans": 59,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "ipv4": {
+    "spans": 58,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "swift_bic": {
+    "spans": 58,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "postcode": {
+    "spans": 55,
+    "char_recall": 0.6979166666666666,
+    "span_touched": 0.7272727272727273
+   },
+   "mac_address": {
+    "spans": 55,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "http_cookie": {
+    "spans": 54,
+    "char_recall": 0.02781289506953224,
+    "span_touched": 0.18518518518518517
+   },
+   "api_key": {
+    "spans": 47,
+    "char_recall": 0.016753926701570682,
+    "span_touched": 0.02127659574468085
+   },
+   "cvv": {
+    "spans": 46,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "vehicle_identifier": {
+    "spans": 36,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "license_plate": {
+    "spans": 35,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "device_identifier": {
+    "spans": 31,
+    "char_recall": 0.0703125,
+    "span_touched": 0.0967741935483871
+   },
+   "national_id": {
+    "spans": 30,
+    "char_recall": 0.23469387755102042,
+    "span_touched": 0.26666666666666666
+   },
+   "ipv6": {
+    "spans": 29,
+    "char_recall": 0.7593840230991338,
+    "span_touched": 0.7931034482758621
+   },
+   "certificate_license_number": {
+    "spans": 26,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "sexuality": {
+    "spans": 22,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "unique_id": {
+    "spans": 17,
+    "char_recall": 0.019011406844106463,
+    "span_touched": 0.058823529411764705
+   },
+   "tax_id": {
+    "spans": 8,
+    "char_recall": 0.22727272727272727,
+    "span_touched": 0.25
+   }
+  },
+  "by_group": {
+   "intl": {
+    "char_recall": 0.6713499254501663,
+    "entity_recall": 0.4467253176930596,
+    "entity_precision": 0.6423049894588897,
+    "gold_entities": 2046.0
+   },
+   "us": {
+    "char_recall": 0.6737906745733121,
+    "entity_recall": 0.4418724279835391,
+    "entity_precision": 0.671618451915559,
+    "gold_entities": 1944.0
+   }
+  }
+ },
+ "nemotron-pii|q8": {
+  "documents": 1000,
+  "typed_scope": {
+   "char_recall": {
+    "value": 0.91065685713027,
+    "lo": 0.8985431217962169,
+    "hi": 0.9220072551390568
+   },
+   "char_precision": {
+    "value": 0.7884578708471602,
+    "lo": 0.7750477999037498,
+    "hi": 0.8015558305761119
+   },
+   "entity_recall": {
+    "value": 0.8636591478696742,
+    "lo": 0.8480861244019139,
+    "hi": 0.8783269961977186
+   },
+   "entity_precision": {
+    "value": 0.654723821710386,
+    "lo": 0.6375952582557155,
+    "hi": 0.6713957855205508
+   },
+   "entity_f1": {
+    "value": 0.7448163332663794,
+    "lo": 0.7311994433317636,
+    "hi": 0.7579922921387342
+   },
+   "strict_f1": {
+    "value": 0.5634289664707915,
+    "lo": 0.5461142322097378,
+    "hi": 0.5823728024217022
+   },
+   "_counts": {
+    "gold_entities": 3990.0,
+    "predicted_entities": 4689.0
+   }
+  },
+  "ms_per_doc_median": 132.28720999999496,
+  "by_original_label": {
+   "first_name": {
+    "spans": 781,
+    "char_recall": 0.8885701676963813,
+    "span_touched": 0.882202304737516
+   },
+   "date": {
+    "spans": 683,
+    "char_recall": 0.9187922239073487,
+    "span_touched": 0.9136163982430454
+   },
+   "email": {
+    "spans": 558,
+    "char_recall": 0.9969429347826086,
+    "span_touched": 0.996415770609319
+   },
+   "last_name": {
+    "spans": 532,
+    "char_recall": 0.900477930840596,
+    "span_touched": 0.8928571428571429
+   },
+   "company_name": {
+    "spans": 514,
+    "char_recall": 0.6518624641833811,
+    "span_touched": 0.6945525291828794
+   },
+   "url": {
+    "spans": 380,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "occupation": {
+    "spans": 378,
+    "char_recall": 0.012425644415069399,
+    "span_touched": 0.015873015873015872
+   },
+   "phone_number": {
+    "spans": 262,
+    "char_recall": 0.9725291131681099,
+    "span_touched": 0.9732824427480916
+   },
+   "country": {
+    "spans": 252,
+    "char_recall": 0.6754690757470465,
+    "span_touched": 0.49603174603174605
+   },
+   "time": {
+    "spans": 246,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "customer_id": {
+    "spans": 204,
+    "char_recall": 0.052008238928939236,
+    "span_touched": 0.05392156862745098
+   },
+   "date_of_birth": {
+    "spans": 194,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "account_number": {
+    "spans": 182,
+    "char_recall": 0.16311216429699843,
+    "span_touched": 0.15384615384615385
+   },
+   "street_address": {
+    "spans": 166,
+    "char_recall": 0.6262317363234794,
+    "span_touched": 0.8313253012048193
+   },
+   "user_name": {
+    "spans": 164,
+    "char_recall": 0.34511873350923483,
+    "span_touched": 0.34146341463414637
+   },
+   "state": {
+    "spans": 160,
+    "char_recall": 0.8499550763701708,
+    "span_touched": 0.68125
+   },
+   "city": {
+    "spans": 160,
+    "char_recall": 0.93267776096823,
+    "span_touched": 0.95
+   },
+   "date_time": {
+    "spans": 128,
+    "char_recall": 0.5224187577128754,
+    "span_touched": 0.9921875
+   },
+   "medical_record_number": {
+    "spans": 120,
+    "char_recall": 0.30324623911322246,
+    "span_touched": 0.325
+   },
+   "credit_debit_card": {
+    "spans": 118,
+    "char_recall": 0.9899772209567198,
+    "span_touched": 0.9830508474576272
+   },
+   "language": {
+    "spans": 118,
+    "char_recall": 0.0056753688989784334,
+    "span_touched": 0.00847457627118644
+   },
+   "education_level": {
+    "spans": 114,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "health_plan_beneficiary_number": {
+    "spans": 110,
+    "char_recall": 0.11284840244731476,
+    "span_touched": 0.14545454545454545
+   },
+   "employment_status": {
+    "spans": 105,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "biometric_identifier": {
+    "spans": 100,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "race_ethnicity": {
+    "spans": 91,
+    "char_recall": 0.09932659932659933,
+    "span_touched": 0.07692307692307693
+   },
+   "gender": {
+    "spans": 89,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "employee_id": {
+    "spans": 83,
+    "char_recall": 0.010638297872340425,
+    "span_touched": 0.012048192771084338
+   },
+   "religious_belief": {
+    "spans": 77,
+    "char_recall": 0.017223910840932118,
+    "span_touched": 0.012987012987012988
+   },
+   "coordinate": {
+    "spans": 74,
+    "char_recall": 0.0006618133686300463,
+    "span_touched": 0.013513513513513514
+   },
+   "fax_number": {
+    "spans": 74,
+    "char_recall": 0.9869215291750503,
+    "span_touched": 0.9864864864864865
+   },
+   "age": {
+    "spans": 71,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "ssn": {
+    "spans": 71,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "political_view": {
+    "spans": 71,
+    "char_recall": 0.11195652173913044,
+    "span_touched": 0.1267605633802817
+   },
+   "password": {
+    "spans": 70,
+    "char_recall": 0.016166281755196306,
+    "span_touched": 0.02857142857142857
+   },
+   "bank_routing_number": {
+    "spans": 70,
+    "char_recall": 0.5285714285714286,
+    "span_touched": 0.5285714285714286
+   },
+   "county": {
+    "spans": 64,
+    "char_recall": 0.9866962305986696,
+    "span_touched": 0.984375
+   },
+   "pin": {
+    "spans": 64,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "blood_type": {
+    "spans": 59,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "ipv4": {
+    "spans": 58,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "swift_bic": {
+    "spans": 58,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "postcode": {
+    "spans": 55,
+    "char_recall": 0.6979166666666666,
+    "span_touched": 0.7272727272727273
+   },
+   "mac_address": {
+    "spans": 55,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "http_cookie": {
+    "spans": 54,
+    "char_recall": 0.02781289506953224,
+    "span_touched": 0.18518518518518517
+   },
+   "api_key": {
+    "spans": 47,
+    "char_recall": 0.016753926701570682,
+    "span_touched": 0.02127659574468085
+   },
+   "cvv": {
+    "spans": 46,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "vehicle_identifier": {
+    "spans": 36,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "license_plate": {
+    "spans": 35,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "device_identifier": {
+    "spans": 31,
+    "char_recall": 0.0703125,
+    "span_touched": 0.0967741935483871
+   },
+   "national_id": {
+    "spans": 30,
+    "char_recall": 0.23469387755102042,
+    "span_touched": 0.26666666666666666
+   },
+   "ipv6": {
+    "spans": 29,
+    "char_recall": 0.7593840230991338,
+    "span_touched": 0.7931034482758621
+   },
+   "certificate_license_number": {
+    "spans": 26,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "sexuality": {
+    "spans": 22,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "unique_id": {
+    "spans": 17,
+    "char_recall": 0.019011406844106463,
+    "span_touched": 0.058823529411764705
+   },
+   "tax_id": {
+    "spans": 8,
+    "char_recall": 0.22727272727272727,
+    "span_touched": 0.25
+   }
+  },
+  "by_group": {
+   "intl": {
+    "char_recall": 0.9116584470696181,
+    "entity_recall": 0.8563049853372434,
+    "entity_precision": 0.6309236947791165,
+    "gold_entities": 2046.0
+   },
+   "us": {
+    "char_recall": 0.9096053700972276,
+    "entity_recall": 0.8713991769547325,
+    "entity_precision": 0.6816734879490678,
+    "gold_entities": 1944.0
+   }
+  }
+ },
+ "gretel-pii-masking-en|none": {
+  "documents": 1000,
+  "typed_scope": {
+   "char_recall": {
+    "value": 0.5278571615846465,
+    "lo": 0.5049899665551839,
+    "hi": 0.5511707790334845
+   },
+   "char_precision": {
+    "value": 0.8085542168674699,
+    "lo": 0.7904440193724309,
+    "hi": 0.8266480099502488
+   },
+   "entity_recall": {
+    "value": 0.5625479662317728,
+    "lo": 0.539961759082218,
+    "hi": 0.5847014925373134
+   },
+   "entity_precision": {
+    "value": 0.7665450755601876,
+    "lo": 0.7480957562568009,
+    "hi": 0.7866800200300451
+   },
+   "entity_f1": {
+    "value": 0.6488911757448831,
+    "lo": 0.6301828184352837,
+    "hi": 0.6666666666666666
+   },
+   "strict_f1": {
+    "value": 0.6068508287292818,
+    "lo": 0.5875731652408824,
+    "hi": 0.6246126604692341
+   },
+   "_counts": {
+    "gold_entities": 2606.0,
+    "predicted_entities": 1919.0
+   }
+  },
+  "ms_per_doc_median": 0.10449499999992895,
+  "by_original_label": {
+   "medical_record_number": {
+    "spans": 543,
+    "char_recall": 0.0017201834862385322,
+    "span_touched": 0.001841620626151013
+   },
+   "date_of_birth": {
+    "spans": 488,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "ssn": {
+    "spans": 314,
+    "char_recall": 0.8026392961876833,
+    "span_touched": 0.8121019108280255
+   },
+   "first_name": {
+    "spans": 260,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "last_name": {
+    "spans": 233,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "date": {
+    "spans": 228,
+    "char_recall": 0.9072052401746725,
+    "span_touched": 1.0
+   },
+   "name": {
+    "spans": 213,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "employee_id": {
+    "spans": 209,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "email": {
+    "spans": 208,
+    "char_recall": 0.9986737400530504,
+    "span_touched": 1.0
+   },
+   "customer_id": {
+    "spans": 205,
+    "char_recall": 0.00436046511627907,
+    "span_touched": 0.004878048780487805
+   },
+   "phone_number": {
+    "spans": 194,
+    "char_recall": 0.7739776951672862,
+    "span_touched": 0.8092783505154639
+   },
+   "street_address": {
+    "spans": 188,
+    "char_recall": 0.12646061062947606,
+    "span_touched": 0.23404255319148937
+   },
+   "ipv4": {
+    "spans": 158,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "credit_card_number": {
+    "spans": 118,
+    "char_recall": 0.9471776281719316,
+    "span_touched": 0.9491525423728814
+   },
+   "address": {
+    "spans": 110,
+    "char_recall": 0.09309385277004807,
+    "span_touched": 0.17272727272727273
+   },
+   "license_plate": {
+    "spans": 96,
+    "char_recall": 0.017025089605734768,
+    "span_touched": 0.020833333333333332
+   },
+   "user_name": {
+    "spans": 62,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "bank_routing_number": {
+    "spans": 52,
+    "char_recall": 0.46153846153846156,
+    "span_touched": 0.46153846153846156
+   },
+   "device_identifier": {
+    "spans": 50,
+    "char_recall": 0.04,
+    "span_touched": 0.04
+   },
+   "company_name": {
+    "spans": 37,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "date_time": {
+    "spans": 37,
+    "char_recall": 0.45269461077844314,
+    "span_touched": 1.0
+   },
+   "account_number": {
+    "spans": 35,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "city": {
+    "spans": 28,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "unique_identifier": {
+    "spans": 27,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "vehicle_identifier": {
+    "spans": 26,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "postcode": {
+    "spans": 25,
+    "char_recall": 0.6066666666666667,
+    "span_touched": 0.56
+   },
+   "certificate_license_number": {
+    "spans": 21,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "ipv6": {
+    "spans": 20,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "country": {
+    "spans": 19,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "time": {
+    "spans": 19,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "biometric_identifier": {
+    "spans": 18,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "password": {
+    "spans": 15,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "coordinate": {
+    "spans": 14,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "api_key": {
+    "spans": 10,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "national_id": {
+    "spans": 10,
+    "char_recall": 0.8235294117647058,
+    "span_touched": 0.8
+   },
+   "health_plan_beneficiary_number": {
+    "spans": 8,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "state": {
+    "spans": 6,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "swift_bic": {
+    "spans": 3,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "tax_id": {
+    "spans": 2,
+    "char_recall": 0.45,
+    "span_touched": 0.5
+   }
+  }
+ },
+ "gretel-pii-masking-en|q8": {
+  "documents": 1000,
+  "typed_scope": {
+   "char_recall": {
+    "value": 0.8648698251225715,
+    "lo": 0.8538105368539607,
+    "hi": 0.8763811603077825
+   },
+   "char_precision": {
+    "value": 0.8171166707951449,
+    "lo": 0.801154262960256,
+    "hi": 0.8331956458353581
+   },
+   "entity_recall": {
+    "value": 0.9052187260168841,
+    "lo": 0.8933623503808488,
+    "hi": 0.916991426344505
+   },
+   "entity_precision": {
+    "value": 0.7427964816499848,
+    "lo": 0.7235569422776911,
+    "hi": 0.7587281795511222
+   },
+   "entity_f1": {
+    "value": 0.816003737927813,
+    "lo": 0.8025952300214763,
+    "hi": 0.8281784720250994
+   },
+   "strict_f1": {
+    "value": 0.5441301033372862,
+    "lo": 0.5246718724040538,
+    "hi": 0.5652250043775171
+   },
+   "_counts": {
+    "gold_entities": 2606.0,
+    "predicted_entities": 3297.0
+   }
+  },
+  "ms_per_doc_median": 38.06591800000024,
+  "by_original_label": {
+   "medical_record_number": {
+    "spans": 543,
+    "char_recall": 0.0017201834862385322,
+    "span_touched": 0.001841620626151013
+   },
+   "date_of_birth": {
+    "spans": 488,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "ssn": {
+    "spans": 314,
+    "char_recall": 0.8026392961876833,
+    "span_touched": 0.8121019108280255
+   },
+   "first_name": {
+    "spans": 260,
+    "char_recall": 0.9872854418308964,
+    "span_touched": 0.9846153846153847
+   },
+   "last_name": {
+    "spans": 233,
+    "char_recall": 0.8905338716913415,
+    "span_touched": 0.9613733905579399
+   },
+   "date": {
+    "spans": 228,
+    "char_recall": 0.9072052401746725,
+    "span_touched": 1.0
+   },
+   "name": {
+    "spans": 213,
+    "char_recall": 0.9334988962472406,
+    "span_touched": 1.0
+   },
+   "employee_id": {
+    "spans": 209,
+    "char_recall": 0.0049532195927352776,
+    "span_touched": 0.004784688995215311
+   },
+   "email": {
+    "spans": 208,
+    "char_recall": 0.9986737400530504,
+    "span_touched": 1.0
+   },
+   "customer_id": {
+    "spans": 205,
+    "char_recall": 0.006298449612403101,
+    "span_touched": 0.014634146341463415
+   },
+   "phone_number": {
+    "spans": 194,
+    "char_recall": 0.7739776951672862,
+    "span_touched": 0.8092783505154639
+   },
+   "street_address": {
+    "spans": 188,
+    "char_recall": 0.6307953260459856,
+    "span_touched": 0.9468085106382979
+   },
+   "ipv4": {
+    "spans": 158,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "credit_card_number": {
+    "spans": 118,
+    "char_recall": 0.9471776281719316,
+    "span_touched": 0.9491525423728814
+   },
+   "address": {
+    "spans": 110,
+    "char_recall": 0.7227422210979003,
+    "span_touched": 0.9727272727272728
+   },
+   "license_plate": {
+    "spans": 96,
+    "char_recall": 0.017025089605734768,
+    "span_touched": 0.020833333333333332
+   },
+   "user_name": {
+    "spans": 62,
+    "char_recall": 0.13198757763975155,
+    "span_touched": 0.12903225806451613
+   },
+   "bank_routing_number": {
+    "spans": 52,
+    "char_recall": 0.46153846153846156,
+    "span_touched": 0.46153846153846156
+   },
+   "device_identifier": {
+    "spans": 50,
+    "char_recall": 0.04,
+    "span_touched": 0.04
+   },
+   "company_name": {
+    "spans": 37,
+    "char_recall": 0.8199300699300699,
+    "span_touched": 0.972972972972973
+   },
+   "date_time": {
+    "spans": 37,
+    "char_recall": 0.4562874251497006,
+    "span_touched": 1.0
+   },
+   "account_number": {
+    "spans": 35,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "city": {
+    "spans": 28,
+    "char_recall": 0.9552715654952076,
+    "span_touched": 0.9642857142857143
+   },
+   "unique_identifier": {
+    "spans": 27,
+    "char_recall": 0.017341040462427744,
+    "span_touched": 0.037037037037037035
+   },
+   "vehicle_identifier": {
+    "spans": 26,
+    "char_recall": 0.038461538461538464,
+    "span_touched": 0.038461538461538464
+   },
+   "postcode": {
+    "spans": 25,
+    "char_recall": 0.6066666666666667,
+    "span_touched": 0.56
+   },
+   "certificate_license_number": {
+    "spans": 21,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "ipv6": {
+    "spans": 20,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "country": {
+    "spans": 19,
+    "char_recall": 0.9548387096774194,
+    "span_touched": 0.9473684210526315
+   },
+   "time": {
+    "spans": 19,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "biometric_identifier": {
+    "spans": 18,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "password": {
+    "spans": 15,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "coordinate": {
+    "spans": 14,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "api_key": {
+    "spans": 10,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "national_id": {
+    "spans": 10,
+    "char_recall": 0.8235294117647058,
+    "span_touched": 0.8
+   },
+   "health_plan_beneficiary_number": {
+    "spans": 8,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "state": {
+    "spans": 6,
+    "char_recall": 0.9361702127659575,
+    "span_touched": 0.8333333333333334
+   },
+   "swift_bic": {
+    "spans": 3,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "tax_id": {
+    "spans": 2,
+    "char_recall": 0.45,
+    "span_touched": 0.5
+   }
+  }
+ },
+ "multigrascco|none": {
+  "documents": 189,
+  "typed_scope": {
+   "char_recall": {
+    "value": 0.41814730848315496,
+    "lo": 0.39136090904263793,
+    "hi": 0.4427499525963648
+   },
+   "char_precision": {
+    "value": 0.9840560828835536,
+    "lo": 0.9778213818527768,
+    "hi": 0.9892767643802086
+   },
+   "entity_recall": {
+    "value": 0.4534212695795548,
+    "lo": 0.4263341067285383,
+    "hi": 0.47749932632713554
+   },
+   "entity_precision": {
+    "value": 0.9873976055450535,
+    "lo": 0.9816625916870416,
+    "hi": 0.9924717691342535
+   },
+   "entity_f1": {
+    "value": 0.6214619805661985,
+    "lo": 0.5960109701672429,
+    "hi": 0.6436218922806382
+   },
+   "strict_f1": {
+    "value": 0.5644852659778032,
+    "lo": 0.5344459538133126,
+    "hi": 0.5916289592760181
+   },
+   "_counts": {
+    "gold_entities": 3639.0,
+    "predicted_entities": 1587.0
+   }
+  },
+  "ms_per_doc_median": 0.6685079999999743,
+  "by_original_label": {
+   "DATE": {
+    "spans": 2082,
+    "char_recall": 0.7961323392357875,
+    "span_touched": 0.681075888568684
+   },
+   "NAME_PATIENT": {
+    "spans": 495,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "NAME_DOCTOR": {
+    "spans": 459,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "NAME_TITLE": {
+    "spans": 417,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "LOCATION_CITY": {
+    "spans": 177,
+    "char_recall": 0.46603260869565216,
+    "span_touched": 0.4689265536723164
+   },
+   "ID": {
+    "spans": 174,
+    "char_recall": 0.06656580937972768,
+    "span_touched": 0.04597701149425287
+   },
+   "LOCATION_ZIP": {
+    "spans": 114,
+    "char_recall": 0.6576862123613312,
+    "span_touched": 0.7280701754385965
+   },
+   "LOCATION_HOSPITAL": {
+    "spans": 108,
+    "char_recall": 0.0012547051442910915,
+    "span_touched": 0.009259259259259259
+   },
+   "LOCATION_STREET": {
+    "spans": 108,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "AGE": {
+    "spans": 73,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "CONTACT_PHONE": {
+    "spans": 54,
+    "char_recall": 0.8278894472361809,
+    "span_touched": 0.8518518518518519
+   },
+   "CONTACT_FAX": {
+    "spans": 21,
+    "char_recall": 0.8891752577319587,
+    "span_touched": 1.0
+   },
+   "LOCATION_ORGANIZATION": {
+    "spans": 6,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "LOCATION_COUNTRY": {
+    "spans": 6,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "PROFESSION": {
+    "spans": 5,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "NAME_RELATIVE": {
+    "spans": 3,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "NAME_EXT": {
+    "spans": 3,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "NAME_USERNAME": {
+    "spans": 3,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "CONTACT_EMAIL": {
+    "spans": 3,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "UNKNOWN": {
+    "spans": 1,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   }
+  },
+  "by_group": {
+   "English": {
+    "char_recall": 0.43707734162456274,
+    "entity_recall": 0.4765045342126958,
+    "entity_precision": 0.9854280510018215,
+    "gold_entities": 1213.0
+   },
+   "French": {
+    "char_recall": 0.41725722295771356,
+    "entity_recall": 0.45507007419620776,
+    "entity_precision": 0.992467043314501,
+    "gold_entities": 1213.0
+   },
+   "German": {
+    "char_recall": 0.3991658488714426,
+    "entity_recall": 0.42868920032976093,
+    "entity_precision": 0.9842209072978304,
+    "gold_entities": 1213.0
+   }
+  }
+ },
+ "multigrascco|q8": {
+  "documents": 189,
+  "typed_scope": {
+   "char_recall": {
+    "value": 0.8450730215637686,
+    "lo": 0.8272081618848994,
+    "hi": 0.8622158728538993
+   },
+   "char_precision": {
+    "value": 0.8165308201732043,
+    "lo": 0.7985670983742078,
+    "hi": 0.8353404753109223
+   },
+   "entity_recall": {
+    "value": 0.7694421544380324,
+    "lo": 0.7410848819688599,
+    "hi": 0.7944974733295901
+   },
+   "entity_precision": {
+    "value": 0.7997675094449288,
+    "lo": 0.7816332635357464,
+    "hi": 0.8167155425219942
+   },
+   "entity_f1": {
+    "value": 0.7843118095438174,
+    "lo": 0.7664901590602603,
+    "hi": 0.8011445924190254
+   },
+   "strict_f1": {
+    "value": 0.6576271186440679,
+    "lo": 0.6341258741258742,
+    "hi": 0.6796756905318125
+   },
+   "_counts": {
+    "gold_entities": 3639.0,
+    "predicted_entities": 3441.0
+   }
+  },
+  "ms_per_doc_median": 827.6233560000001,
+  "by_original_label": {
+   "DATE": {
+    "spans": 2082,
+    "char_recall": 0.7961323392357875,
+    "span_touched": 0.681075888568684
+   },
+   "NAME_PATIENT": {
+    "spans": 495,
+    "char_recall": 0.9219236760124611,
+    "span_touched": 0.9232323232323232
+   },
+   "NAME_DOCTOR": {
+    "spans": 459,
+    "char_recall": 0.9595893759165716,
+    "span_touched": 0.9694989106753813
+   },
+   "NAME_TITLE": {
+    "spans": 417,
+    "char_recall": 0.04544666088464874,
+    "span_touched": 0.09592326139088729
+   },
+   "LOCATION_CITY": {
+    "spans": 177,
+    "char_recall": 0.9429347826086957,
+    "span_touched": 0.96045197740113
+   },
+   "ID": {
+    "spans": 174,
+    "char_recall": 0.1157337367624811,
+    "span_touched": 0.05747126436781609
+   },
+   "LOCATION_ZIP": {
+    "spans": 114,
+    "char_recall": 0.6671949286846276,
+    "span_touched": 0.7368421052631579
+   },
+   "LOCATION_HOSPITAL": {
+    "spans": 108,
+    "char_recall": 0.8075282308657465,
+    "span_touched": 0.9537037037037037
+   },
+   "LOCATION_STREET": {
+    "spans": 108,
+    "char_recall": 0.7736156351791531,
+    "span_touched": 0.9814814814814815
+   },
+   "AGE": {
+    "spans": 73,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "CONTACT_PHONE": {
+    "spans": 54,
+    "char_recall": 0.8278894472361809,
+    "span_touched": 0.8518518518518519
+   },
+   "CONTACT_FAX": {
+    "spans": 21,
+    "char_recall": 0.8891752577319587,
+    "span_touched": 1.0
+   },
+   "LOCATION_ORGANIZATION": {
+    "spans": 6,
+    "char_recall": 0.7352941176470589,
+    "span_touched": 0.6666666666666666
+   },
+   "LOCATION_COUNTRY": {
+    "spans": 6,
+    "char_recall": 0.639344262295082,
+    "span_touched": 0.8333333333333334
+   },
+   "PROFESSION": {
+    "spans": 5,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "NAME_RELATIVE": {
+    "spans": 3,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "NAME_EXT": {
+    "spans": 3,
+    "char_recall": 0.8235294117647058,
+    "span_touched": 0.6666666666666666
+   },
+   "NAME_USERNAME": {
+    "spans": 3,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   },
+   "CONTACT_EMAIL": {
+    "spans": 3,
+    "char_recall": 1.0,
+    "span_touched": 1.0
+   },
+   "UNKNOWN": {
+    "spans": 1,
+    "char_recall": 0.0,
+    "span_touched": 0.0
+   }
+  },
+  "by_group": {
+   "English": {
+    "char_recall": 0.8737660318694132,
+    "entity_recall": 0.7938994229183842,
+    "entity_precision": 0.8433843384338434,
+    "gold_entities": 1213.0
+   },
+   "French": {
+    "char_recall": 0.8351374503543337,
+    "entity_recall": 0.7699917559769167,
+    "entity_precision": 0.7506132461161079,
+    "gold_entities": 1213.0
+   },
+   "German": {
+    "char_recall": 0.8253189401373896,
+    "entity_recall": 0.7444352844187964,
+    "entity_precision": 0.8102981029810298,
+    "gold_entities": 1213.0
+   }
+  }
+ }
+}

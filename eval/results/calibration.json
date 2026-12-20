@@ -1,0 +1,737 @@
+{
+  "method": "split conformal, class-conditional (Mondrian), score = max P(entity) over the entity's words of the right type",
+  "calibration": {
+    "seed": 101,
+    "documents": 1500
+  },
+  "test": {
+    "seed": 202,
+    "documents": 1500
+  },
+  "labels": {
+    "PER": {
+      "cased": {
+        "n": 2834,
+        "share_with_zero_score": 0.0024700070571630206,
+        "thresholds": {
+          "0.010": 0.9984241919605067,
+          "0.005": 0.9004556151837428,
+          "0.001": 0.0
+        }
+      },
+      "lowercase": {
+        "n": 408,
+        "share_with_zero_score": 0.0392156862745098,
+        "thresholds": {
+          "0.010": 0.0,
+          "0.005": 0.0,
+          "0.001": 0.0
+        }
+      },
+      "uppercase": {
+        "n": 99,
+        "share_with_zero_score": 0.010101010101010102,
+        "thresholds": {
+          "0.010": 0.0,
+          "0.005": 0.0,
+          "0.001": 0.0
+        }
+      }
+    },
+    "ORG": {
+      "cased": {
+        "n": 1682,
+        "share_with_zero_score": 0.0017835909631391202,
+        "thresholds": {
+          "0.010": 0.9082604188465474,
+          "0.005": 0.5069486129431634,
+          "0.001": 0.0
+        }
+      },
+      "lowercase": {
+        "n": 251,
+        "share_with_zero_score": 0.0199203187250996,
+        "thresholds": {
+          "0.010": 0.0010273054072105214,
+          "0.005": 0.0005563590790426121,
+          "0.001": 0.0
+        }
+      },
+      "uppercase": {
+        "n": 68,
+        "share_with_zero_score": 0.058823529411764705,
+        "thresholds": {
+          "0.010": 0.0,
+          "0.005": 0.0,
+          "0.001": 0.0
+        }
+      }
+    },
+    "LOC": {
+      "cased": {
+        "n": 1695,
+        "share_with_zero_score": 0.0,
+        "thresholds": {
+          "0.010": 0.9947775416323639,
+          "0.005": 0.9910162452450154,
+          "0.001": 0.9550296117299396
+        }
+      },
+      "lowercase": {
+        "n": 250,
+        "share_with_zero_score": 0.004,
+        "thresholds": {
+          "0.010": 0.018278255983901093,
+          "0.005": 0.0016978778424759922,
+          "0.001": 0.0
+        }
+      },
+      "uppercase": {
+        "n": 65,
+        "share_with_zero_score": 0.015384615384615385,
+        "thresholds": {
+          "0.010": 0.0,
+          "0.005": 0.0,
+          "0.001": 0.0
+        }
+      }
+    }
+  },
+  "default_threshold": 0.5,
+  "evaluation": {
+    "default 0.5": {
+      "thresholds": null,
+      "PER": {
+        "all": {
+          "recall": 0.994199535962877,
+          "recall_lo": 0.9907594571181056,
+          "recall_hi": 0.9965217391304347,
+          "precision": 0.9780876494023905,
+          "gold": 3448
+        },
+        "original case": {
+          "recall": 0.9969230769230769,
+          "recall_lo": 0.9945689069925322,
+          "recall_hi": 0.9986422267481331,
+          "precision": 0.9895057549085985,
+          "gold": 2925
+        },
+        "lowercase (shift)": {
+          "recall": 0.9795918367346939,
+          "recall_lo": 0.9638242894056848,
+          "recall_hi": 0.9925,
+          "precision": 0.918854415274463,
+          "gold": 392
+        },
+        "uppercase (shift)": {
+          "recall": 0.9770992366412213,
+          "recall_lo": 0.9375,
+          "recall_hi": 1.0,
+          "precision": 0.9148936170212766,
+          "gold": 131
+        }
+      },
+      "ORG": {
+        "all": {
+          "recall": 0.9819548872180451,
+          "recall_lo": 0.9750254841997962,
+          "recall_hi": 0.987708947885939,
+          "precision": 0.7925955414012739,
+          "gold": 1995
+        },
+        "original case": {
+          "recall": 0.9929119905493208,
+          "recall_lo": 0.9888563049853373,
+          "recall_hi": 0.9964788732394366,
+          "precision": 0.8178727537639631,
+          "gold": 1693
+        },
+        "lowercase (shift)": {
+          "recall": 0.9452054794520548,
+          "recall_lo": 0.9126637554585153,
+          "recall_hi": 0.9754098360655737,
+          "precision": 0.6984615384615385,
+          "gold": 219
+        },
+        "uppercase (shift)": {
+          "recall": 0.8554216867469879,
+          "recall_lo": 0.7741935483870968,
+          "recall_hi": 0.9325842696629213,
+          "precision": 0.625,
+          "gold": 83
+        }
+      },
+      "LOC": {
+        "all": {
+          "recall": 0.9898599710284887,
+          "recall_lo": 0.9845847836897066,
+          "recall_hi": 0.9940857565303105,
+          "precision": 0.57039510294936,
+          "gold": 2071
+        },
+        "original case": {
+          "recall": 1.0,
+          "recall_lo": 1.0,
+          "recall_hi": 1.0,
+          "precision": 0.5888069705093834,
+          "gold": 1757
+        },
+        "lowercase (shift)": {
+          "recall": 0.9344978165938864,
+          "recall_lo": 0.9022222222222223,
+          "recall_hi": 0.9661016949152542,
+          "precision": 0.481981981981982,
+          "gold": 229
+        },
+        "uppercase (shift)": {
+          "recall": 0.9294117647058824,
+          "recall_lo": 0.875,
+          "recall_hi": 0.9759036144578314,
+          "precision": 0.4759036144578313,
+          "gold": 85
+        }
+      }
+    },
+    "alpha 0.010": {
+      "thresholds": {
+        "PER": 0.5,
+        "ORG": 0.5,
+        "LOC": 0.5
+      },
+      "PER": {
+        "all": {
+          "recall": 0.994199535962877,
+          "recall_lo": 0.9907594571181056,
+          "recall_hi": 0.9965217391304347,
+          "precision": 0.9780876494023905,
+          "gold": 3448
+        },
+        "original case": {
+          "recall": 0.9969230769230769,
+          "recall_lo": 0.9945689069925322,
+          "recall_hi": 0.9986422267481331,
+          "precision": 0.9895057549085985,
+          "gold": 2925
+        },
+        "lowercase (shift)": {
+          "recall": 0.9795918367346939,
+          "recall_lo": 0.9638242894056848,
+          "recall_hi": 0.9925,
+          "precision": 0.918854415274463,
+          "gold": 392
+        },
+        "uppercase (shift)": {
+          "recall": 0.9770992366412213,
+          "recall_lo": 0.9375,
+          "recall_hi": 1.0,
+          "precision": 0.9148936170212766,
+          "gold": 131
+        }
+      },
+      "ORG": {
+        "all": {
+          "recall": 0.9819548872180451,
+          "recall_lo": 0.9750254841997962,
+          "recall_hi": 0.987708947885939,
+          "precision": 0.7925955414012739,
+          "gold": 1995
+        },
+        "original case": {
+          "recall": 0.9929119905493208,
+          "recall_lo": 0.9888563049853373,
+          "recall_hi": 0.9964788732394366,
+          "precision": 0.8178727537639631,
+          "gold": 1693
+        },
+        "lowercase (shift)": {
+          "recall": 0.9452054794520548,
+          "recall_lo": 0.9126637554585153,
+          "recall_hi": 0.9754098360655737,
+          "precision": 0.6984615384615385,
+          "gold": 219
+        },
+        "uppercase (shift)": {
+          "recall": 0.8554216867469879,
+          "recall_lo": 0.7741935483870968,
+          "recall_hi": 0.9325842696629213,
+          "precision": 0.625,
+          "gold": 83
+        }
+      },
+      "LOC": {
+        "all": {
+          "recall": 0.9898599710284887,
+          "recall_lo": 0.9845847836897066,
+          "recall_hi": 0.9940857565303105,
+          "precision": 0.57039510294936,
+          "gold": 2071
+        },
+        "original case": {
+          "recall": 1.0,
+          "recall_lo": 1.0,
+          "recall_hi": 1.0,
+          "precision": 0.5888069705093834,
+          "gold": 1757
+        },
+        "lowercase (shift)": {
+          "recall": 0.9344978165938864,
+          "recall_lo": 0.9022222222222223,
+          "recall_hi": 0.9661016949152542,
+          "precision": 0.481981981981982,
+          "gold": 229
+        },
+        "uppercase (shift)": {
+          "recall": 0.9294117647058824,
+          "recall_lo": 0.875,
+          "recall_hi": 0.9759036144578314,
+          "precision": 0.4759036144578313,
+          "gold": 85
+        }
+      }
+    },
+    "alpha 0.005": {
+      "thresholds": {
+        "PER": 0.5,
+        "ORG": 0.5,
+        "LOC": 0.5
+      },
+      "PER": {
+        "all": {
+          "recall": 0.994199535962877,
+          "recall_lo": 0.9907594571181056,
+          "recall_hi": 0.9965217391304347,
+          "precision": 0.9780876494023905,
+          "gold": 3448
+        },
+        "original case": {
+          "recall": 0.9969230769230769,
+          "recall_lo": 0.9945689069925322,
+          "recall_hi": 0.9986422267481331,
+          "precision": 0.9895057549085985,
+          "gold": 2925
+        },
+        "lowercase (shift)": {
+          "recall": 0.9795918367346939,
+          "recall_lo": 0.9638242894056848,
+          "recall_hi": 0.9925,
+          "precision": 0.918854415274463,
+          "gold": 392
+        },
+        "uppercase (shift)": {
+          "recall": 0.9770992366412213,
+          "recall_lo": 0.9375,
+          "recall_hi": 1.0,
+          "precision": 0.9148936170212766,
+          "gold": 131
+        }
+      },
+      "ORG": {
+        "all": {
+          "recall": 0.9819548872180451,
+          "recall_lo": 0.9750254841997962,
+          "recall_hi": 0.987708947885939,
+          "precision": 0.7925955414012739,
+          "gold": 1995
+        },
+        "original case": {
+          "recall": 0.9929119905493208,
+          "recall_lo": 0.9888563049853373,
+          "recall_hi": 0.9964788732394366,
+          "precision": 0.8178727537639631,
+          "gold": 1693
+        },
+        "lowercase (shift)": {
+          "recall": 0.9452054794520548,
+          "recall_lo": 0.9126637554585153,
+          "recall_hi": 0.9754098360655737,
+          "precision": 0.6984615384615385,
+          "gold": 219
+        },
+        "uppercase (shift)": {
+          "recall": 0.8554216867469879,
+          "recall_lo": 0.7741935483870968,
+          "recall_hi": 0.9325842696629213,
+          "precision": 0.625,
+          "gold": 83
+        }
+      },
+      "LOC": {
+        "all": {
+          "recall": 0.9898599710284887,
+          "recall_lo": 0.9845847836897066,
+          "recall_hi": 0.9940857565303105,
+          "precision": 0.57039510294936,
+          "gold": 2071
+        },
+        "original case": {
+          "recall": 1.0,
+          "recall_lo": 1.0,
+          "recall_hi": 1.0,
+          "precision": 0.5888069705093834,
+          "gold": 1757
+        },
+        "lowercase (shift)": {
+          "recall": 0.9344978165938864,
+          "recall_lo": 0.9022222222222223,
+          "recall_hi": 0.9661016949152542,
+          "precision": 0.481981981981982,
+          "gold": 229
+        },
+        "uppercase (shift)": {
+          "recall": 0.9294117647058824,
+          "recall_lo": 0.875,
+          "recall_hi": 0.9759036144578314,
+          "precision": 0.4759036144578313,
+          "gold": 85
+        }
+      }
+    },
+    "alpha 0.001": {
+      "thresholds": {
+        "PER": 0.005,
+        "ORG": 0.005,
+        "LOC": 0.5
+      },
+      "PER": {
+        "all": {
+          "recall": 0.9968097447795824,
+          "recall_lo": 0.994459025955089,
+          "recall_hi": 0.9985557481224726,
+          "precision": 0.9107472933720623,
+          "gold": 3448
+        },
+        "original case": {
+          "recall": 0.997948717948718,
+          "recall_lo": 0.9962749746020996,
+          "recall_hi": 0.9993218040013564,
+          "precision": 0.9384615384615385,
+          "gold": 2925
+        },
+        "lowercase (shift)": {
+          "recall": 0.9948979591836735,
+          "recall_lo": 0.9871794871794872,
+          "recall_hi": 1.0,
+          "precision": 0.7808764940239044,
+          "gold": 392
+        },
+        "uppercase (shift)": {
+          "recall": 0.9770992366412213,
+          "recall_lo": 0.9375,
+          "recall_hi": 1.0,
+          "precision": 0.7818181818181819,
+          "gold": 131
+        }
+      },
+      "ORG": {
+        "all": {
+          "recall": 0.9954887218045113,
+          "recall_lo": 0.9921453117329406,
+          "recall_hi": 0.9984623270117888,
+          "precision": 0.5254629629629629,
+          "gold": 1995
+        },
+        "original case": {
+          "recall": 0.9958653278204371,
+          "recall_lo": 0.992588369441277,
+          "recall_hi": 0.9987864077669902,
+          "precision": 0.5598276433543254,
+          "gold": 1693
+        },
+        "lowercase (shift)": {
+          "recall": 1.0,
+          "recall_lo": 1.0,
+          "recall_hi": 1.0,
+          "precision": 0.4321608040201005,
+          "gold": 219
+        },
+        "uppercase (shift)": {
+          "recall": 0.9759036144578314,
+          "recall_lo": 0.9382716049382716,
+          "recall_hi": 1.0,
+          "precision": 0.35036496350364965,
+          "gold": 83
+        }
+      },
+      "LOC": {
+        "all": {
+          "recall": 0.9898599710284887,
+          "recall_lo": 0.9845847836897066,
+          "recall_hi": 0.9940857565303105,
+          "precision": 0.57039510294936,
+          "gold": 2071
+        },
+        "original case": {
+          "recall": 1.0,
+          "recall_lo": 1.0,
+          "recall_hi": 1.0,
+          "precision": 0.5888069705093834,
+          "gold": 1757
+        },
+        "lowercase (shift)": {
+          "recall": 0.9344978165938864,
+          "recall_lo": 0.9022222222222223,
+          "recall_hi": 0.9661016949152542,
+          "precision": 0.481981981981982,
+          "gold": 229
+        },
+        "uppercase (shift)": {
+          "recall": 0.9294117647058824,
+          "recall_lo": 0.875,
+          "recall_hi": 0.9759036144578314,
+          "precision": 0.4759036144578313,
+          "gold": 85
+        }
+      }
+    },
+    "raw alpha 0.010": {
+      "thresholds": {
+        "PER": 0.9984241919605067,
+        "ORG": 0.9082604188465474,
+        "LOC": 0.9947775416323639
+      },
+      "PER": {
+        "all": {
+          "recall": 0.980568445475638,
+          "recall_lo": 0.9741879350348028,
+          "recall_hi": 0.9858299595141701,
+          "precision": 0.997348261638185,
+          "gold": 3448
+        },
+        "original case": {
+          "recall": 0.9917948717948718,
+          "recall_lo": 0.9882747068676717,
+          "recall_hi": 0.9949748743718593,
+          "precision": 0.9993120055039559,
+          "gold": 2925
+        },
+        "lowercase (shift)": {
+          "recall": 0.9260204081632653,
+          "recall_lo": 0.8894601542416453,
+          "recall_hi": 0.9565217391304348,
+          "precision": 0.9864130434782609,
+          "gold": 392
+        },
+        "uppercase (shift)": {
+          "recall": 0.8931297709923665,
+          "recall_lo": 0.8346456692913385,
+          "recall_hi": 0.9485294117647058,
+          "precision": 0.9831932773109243,
+          "gold": 131
+        }
+      },
+      "ORG": {
+        "all": {
+          "recall": 0.9664160401002506,
+          "recall_lo": 0.9561576354679803,
+          "recall_hi": 0.9753815854258986,
+          "precision": 0.8746654772524531,
+          "gold": 1995
+        },
+        "original case": {
+          "recall": 0.9887773183697578,
+          "recall_lo": 0.984036488027366,
+          "recall_hi": 0.993533215755438,
+          "precision": 0.8876582278481012,
+          "gold": 1693
+        },
+        "lowercase (shift)": {
+          "recall": 0.8812785388127854,
+          "recall_lo": 0.831858407079646,
+          "recall_hi": 0.9278846153846154,
+          "precision": 0.7962264150943397,
+          "gold": 219
+        },
+        "uppercase (shift)": {
+          "recall": 0.7349397590361446,
+          "recall_lo": 0.6285714285714286,
+          "recall_hi": 0.8461538461538461,
+          "precision": 0.8271604938271605,
+          "gold": 83
+        }
+      },
+      "LOC": {
+        "all": {
+          "recall": 0.9164654756156446,
+          "recall_lo": 0.9013816102906146,
+          "recall_hi": 0.9294964028776979,
+          "precision": 0.578835010673986,
+          "gold": 2071
+        },
+        "original case": {
+          "recall": 0.9920318725099602,
+          "recall_lo": 0.9875706214689266,
+          "recall_hi": 0.9960045662100456,
+          "precision": 0.6002066115702479,
+          "gold": 1757
+        },
+        "lowercase (shift)": {
+          "recall": 0.5065502183406113,
+          "recall_lo": 0.4444444444444444,
+          "recall_hi": 0.5685483870967742,
+          "precision": 0.42028985507246375,
+          "gold": 229
+        },
+        "uppercase (shift)": {
+          "recall": 0.4588235294117647,
+          "recall_lo": 0.3563218390804598,
+          "recall_hi": 0.5697674418604651,
+          "precision": 0.3939393939393939,
+          "gold": 85
+        }
+      }
+    },
+    "raw alpha 0.005": {
+      "thresholds": {
+        "PER": 0.9004556151837428,
+        "ORG": 0.5069486129431634,
+        "LOC": 0.9910162452450154
+      },
+      "PER": {
+        "all": {
+          "recall": 0.9924593967517401,
+          "recall_lo": 0.988509049123815,
+          "recall_hi": 0.9953676896352056,
+          "precision": 0.9842044801838025,
+          "gold": 3448
+        },
+        "original case": {
+          "recall": 0.9962393162393163,
+          "recall_lo": 0.9938733832539143,
+          "recall_hi": 0.9983027834351663,
+          "precision": 0.9928571428571429,
+          "gold": 2925
+        },
+        "lowercase (shift)": {
+          "recall": 0.9719387755102041,
+          "recall_lo": 0.9509043927648578,
+          "recall_hi": 0.9875311720698254,
+          "precision": 0.9361179361179361,
+          "gold": 392
+        },
+        "uppercase (shift)": {
+          "recall": 0.9694656488549618,
+          "recall_lo": 0.928,
+          "recall_hi": 1.0,
+          "precision": 0.9407407407407408,
+          "gold": 131
+        }
+      },
+      "ORG": {
+        "all": {
+          "recall": 0.9809523809523809,
+          "recall_lo": 0.973605577689243,
+          "recall_hi": 0.987045341305431,
+          "precision": 0.7940119760479042,
+          "gold": 1995
+        },
+        "original case": {
+          "recall": 0.9929119905493208,
+          "recall_lo": 0.9888563049853373,
+          "recall_hi": 0.9964788732394366,
+          "precision": 0.8194647201946472,
+          "gold": 1693
+        },
+        "lowercase (shift)": {
+          "recall": 0.9360730593607306,
+          "recall_lo": 0.9027777777777778,
+          "recall_hi": 0.9678899082568807,
+          "precision": 0.6987577639751553,
+          "gold": 219
+        },
+        "uppercase (shift)": {
+          "recall": 0.8554216867469879,
+          "recall_lo": 0.7741935483870968,
+          "recall_hi": 0.9325842696629213,
+          "precision": 0.625,
+          "gold": 83
+        }
+      },
+      "LOC": {
+        "all": {
+          "recall": 0.9309512312892323,
+          "recall_lo": 0.9177153920619555,
+          "recall_hi": 0.9435751541014699,
+          "precision": 0.5793269230769231,
+          "gold": 2071
+        },
+        "original case": {
+          "recall": 0.9954467842914058,
+          "recall_lo": 0.992022792022792,
+          "recall_hi": 0.99830220713073,
+          "precision": 0.5989726027397261,
+          "gold": 1757
+        },
+        "lowercase (shift)": {
+          "recall": 0.5720524017467249,
+          "recall_lo": 0.5064377682403434,
+          "recall_hi": 0.6359832635983264,
+          "precision": 0.4395973154362416,
+          "gold": 229
+        },
+        "uppercase (shift)": {
+          "recall": 0.5647058823529412,
+          "recall_lo": 0.4631578947368421,
+          "recall_hi": 0.6627906976744186,
+          "precision": 0.43636363636363634,
+          "gold": 85
+        }
+      }
+    }
+  },
+  "coverage_check": {
+    "PER": {
+      "0.010": {
+        "alpha": 0.01,
+        "repeats": 500,
+        "mean_miss": 0.009984637879203527,
+        "p05": 0.005542085209560097,
+        "p95": 0.014608695652173913,
+        "share_of_splits_within_alpha": 0.5
+      },
+      "0.005": {
+        "alpha": 0.005,
+        "repeats": 500,
+        "mean_miss": 0.004912350145486835,
+        "p05": 0.002081887578070784,
+        "p95": 0.008275862068965517,
+        "share_of_splits_within_alpha": 0.558
+      }
+    },
+    "ORG": {
+      "0.010": {
+        "alpha": 0.01,
+        "repeats": 500,
+        "mean_miss": 0.009574886213494057,
+        "p05": 0.0047562425683709865,
+        "p95": 0.015267175572519083,
+        "share_of_splits_within_alpha": 0.574
+      },
+      "0.005": {
+        "alpha": 0.005,
+        "repeats": 500,
+        "mean_miss": 0.0046214990898498865,
+        "p05": 0.0012062726176115801,
+        "p95": 0.00842358604091456,
+        "share_of_splits_within_alpha": 0.604
+      }
+    },
+    "LOC": {
+      "0.010": {
+        "alpha": 0.01,
+        "repeats": 500,
+        "mean_miss": 0.00985143349706637,
+        "p05": 0.004750593824228029,
+        "p95": 0.015891032917139614,
+        "share_of_splits_within_alpha": 0.552
+      },
+      "0.005": {
+        "alpha": 0.005,
+        "repeats": 500,
+        "mean_miss": 0.004644332618315316,
+        "p05": 0.0017094017094017094,
+        "p95": 0.00869061413673233,
+        "share_of_splits_within_alpha": 0.604
+      }
+    }
+  }
+}

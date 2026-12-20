@@ -1,0 +1,15 @@
+# Exact versions that produced the pinned model file (desktop/app/src/main.rs). Other versions may
+# produce a file with a different hash, which the app then refuses.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+transformers==5.22.2
+gliner==0.2.30
+onnx==1.23.2
+onnxruntime==1.32.0
+onnxscript==0.7.2
+huggingface_hub==2.7.0
+tokenizers==0.23.3
+sentencepiece==0.2.3
+tiktoken==0.14.0
+protobuf==7.37.0
+numpy==2.5.5

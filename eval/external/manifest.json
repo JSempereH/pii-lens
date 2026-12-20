@@ -1,0 +1,65 @@
+{
+  "note": "Third-party evaluation data. Never committed, never shipped, never used for training. Downloaded to eval/.external-data (git-ignored) by fetch.py and checked against these hashes.",
+  "datasets": [
+    {
+      "id": "nemotron-pii",
+      "repo": "nvidia/Nemotron-PII",
+      "url": "https://huggingface.co/datasets/nvidia/Nemotron-PII",
+      "revision": "b70ffaf5ff39e079776134c5bf4381f00a9fd1ed",
+      "license": "CC-BY-4.0",
+      "attribution": "NVIDIA Corporation, Nemotron-PII (2025), CC BY 4.0",
+      "files": [
+        {
+          "remote": "data/test-00000-of-00001.parquet",
+          "local": "test.parquet",
+          "sha256": "1a4b0512ecb5370f0992d29d0f9c07351e6de13f0d7ea33bb18cecb984780247"
+        }
+      ]
+    },
+    {
+      "id": "gretel-pii-masking-en",
+      "repo": "gretelai/gretel-pii-masking-en-v1",
+      "url": "https://huggingface.co/datasets/gretelai/gretel-pii-masking-en-v1",
+      "revision": "e06eb1499ca8d54470f085021cd8e54f9efac7fd",
+      "license": "Apache-2.0",
+      "attribution": "Gretel.ai, gretel-pii-masking-en-v1, Apache-2.0",
+      "files": [
+        {
+          "remote": "data/test-00000-of-00001.parquet",
+          "local": "test.parquet",
+          "sha256": "c89a6bffa838edb0f2fc6686bf35da4930944519ac97308b0b6e32298594b5b1"
+        }
+      ]
+    },
+    {
+      "id": "multigrascco",
+      "repo": "zenodo:10.5281/zenodo.19489040",
+      "url": "https://zenodo.org/records/19489040",
+      "revision": "zenodo record 19489040 (v2, published 2026-04-09)",
+      "license": "CC-BY-4.0",
+      "attribution": "Baroud, I., Otto, C., Czehmann, V., Hovhannisyan, C., Raithel, L., Moeller, S., Roller, R. (2026). MultiGraSCCo: a multilingual anonymization benchmark with annotations of personal identifiers. arXiv:2603.08879. Zenodo 10.5281/zenodo.19489040, CC BY 4.0. Built on GraSCCo.",
+      "files": [
+        {
+          "url": "https://zenodo.org/api/records/19489040/files/MultiGraSCCo_annotations_v2.zip/content",
+          "local": "MultiGraSCCo_annotations_v2.zip",
+          "sha256": "b77cff1116f5746d28fce7133929fa7e9730954e00e6ad9f01d47907ce01e98a"
+        },
+        {
+          "url": "https://zenodo.org/api/records/19489040/files/IPI%20-%20Annotation%20Guidelines%20-%20GraSCCo.pdf/content",
+          "local": "IPI - Annotation Guidelines - GraSCCo.pdf",
+          "sha256": "e0712a201cb0a85c8ab3d528317cefefbb52b511bcdc7d317a9afc7552efe8aa"
+        }
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "repo": "ai4privacy/open-pii-masking-500k-ai4privacy",
+      "reason": "The card contradicts itself (license field says other, license_name cc-by-4.0) and the body imposes the Llama Community License (attribution, naming, acceptable use) and says commercial use may need written permission. Not used."
+    },
+    {
+      "repo": "ai4privacy/pii-masking-400k",
+      "reason": "Academic and non-commercial use only, watermarked."
+    }
+  ]
+}

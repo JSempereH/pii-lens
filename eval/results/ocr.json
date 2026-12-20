@@ -1,0 +1,156 @@
+{
+  "note": "Share of entity fragments fully covered by the boxes the pipeline draws, on 144 synthetic scanned pages (1,662 fragments), 6 degradation conditions. Node, one core. See eval/ocr/README.md.",
+  "variants": {
+    "oracle": {
+      "label": "perfect OCR (ceiling)",
+      "covered": 0.9422,
+      "ocr_exact": 1.0,
+      "char_error_rate": 0.0,
+      "word_precision": 0.9763,
+      "missed_after_misread": 0.0,
+      "missed_by_detector": 0.0578,
+      "ms_per_page_node": 0
+    },
+    "fast_match": {
+      "label": "tessdata_fast, known language",
+      "covered": 0.9025,
+      "ocr_exact": 0.9326,
+      "char_error_rate": 0.0207,
+      "word_precision": 0.9745,
+      "missed_after_misread": 0.0307,
+      "missed_by_detector": 0.0668,
+      "ms_per_page_node": 615
+    },
+    "best_match": {
+      "label": "tessdata_best (int8), known language",
+      "covered": 0.9031,
+      "ocr_exact": 0.9326,
+      "char_error_rate": 0.0203,
+      "word_precision": 0.9739,
+      "missed_after_misread": 0.0313,
+      "missed_by_detector": 0.0656,
+      "ms_per_page_node": 920
+    },
+    "fast_eng": {
+      "label": "English only",
+      "covered": 0.9037,
+      "ocr_exact": 0.9061,
+      "char_error_rate": 0.0231,
+      "word_precision": 0.9621,
+      "missed_after_misread": 0.0337,
+      "missed_by_detector": 0.0626,
+      "ms_per_page_node": 627
+    },
+    "fast_multi": {
+      "label": "4 languages at once",
+      "covered": 0.9091,
+      "ocr_exact": 0.9386,
+      "char_error_rate": 0.0194,
+      "word_precision": 0.9728,
+      "missed_after_misread": 0.0259,
+      "missed_by_detector": 0.065,
+      "ms_per_page_node": 1036
+    },
+    "fast_psm6": {
+      "label": "page mode 6",
+      "covered": 0.9049,
+      "ocr_exact": 0.935,
+      "char_error_rate": 0.0178,
+      "word_precision": 0.9745,
+      "missed_after_misread": 0.0283,
+      "missed_by_detector": 0.0668,
+      "ms_per_page_node": 1074
+    },
+    "fast_2x": {
+      "label": "images enlarged 2x",
+      "covered": 0.855,
+      "ocr_exact": 0.8929,
+      "char_error_rate": 0.0328,
+      "word_precision": 0.9702,
+      "missed_after_misread": 0.0698,
+      "missed_by_detector": 0.0752,
+      "ms_per_page_node": 1420
+    },
+    "down23": {
+      "label": "images reduced to 2/3",
+      "covered": 0.8887,
+      "ocr_exact": 0.917,
+      "char_error_rate": 0.0101,
+      "word_precision": 0.9711,
+      "missed_after_misread": 0.0415,
+      "missed_by_detector": 0.0698,
+      "ms_per_page_node": 468
+    },
+    "sauvola": {
+      "label": "known language + adaptive threshold",
+      "covered": 0.9122,
+      "ocr_exact": 0.9434,
+      "char_error_rate": 0.0091,
+      "word_precision": 0.9744,
+      "missed_after_misread": 0.0205,
+      "missed_by_detector": 0.0674,
+      "ms_per_page_node": 670
+    },
+    "final": {
+      "label": "4 languages + adaptive threshold (shipped)",
+      "covered": 0.9188,
+      "ocr_exact": 0.9483,
+      "char_error_rate": 0.0076,
+      "word_precision": 0.9698,
+      "missed_after_misread": 0.0174,
+      "missed_by_detector": 0.0638,
+      "ms_per_page_node": 1094
+    },
+    "final_plain": {
+      "label": "shipped, plain rules (no OCR repairs)",
+      "covered": 0.8839,
+      "ocr_exact": 0.9483,
+      "char_error_rate": 0.0076,
+      "word_precision": 0.9681,
+      "missed_after_misread": 0.0205,
+      "missed_by_detector": 0.0957,
+      "ms_per_page_node": 1094
+    }
+  },
+  "shipped": {
+    "conditions": {
+      "clean300": {
+        "covered": 0.9242,
+        "ocr_exact": 0.9603
+      },
+      "dark200": {
+        "covered": 0.9206,
+        "ocr_exact": 0.9061
+      },
+      "jpeg150": {
+        "covered": 0.9314,
+        "ocr_exact": 0.9675
+      },
+      "low150": {
+        "covered": 0.9242,
+        "ocr_exact": 0.9675
+      },
+      "scan200": {
+        "covered": 0.9206,
+        "ocr_exact": 0.9603
+      },
+      "skew200": {
+        "covered": 0.8917,
+        "ocr_exact": 0.9278
+      }
+    },
+    "types": {
+      "ADDRESS": 0.7404,
+      "CREDIT_CARD": 0.9778,
+      "DATE": 0.9518,
+      "EMAIL": 0.8788,
+      "IBAN": 1.0,
+      "ID_NUMBER": 1.0,
+      "IP": 0.9833,
+      "ORG": 0.902,
+      "PERSON": 0.9974,
+      "PHONE": 1.0,
+      "URL": 0.9267
+    }
+  }
+}

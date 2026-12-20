@@ -1,0 +1,474 @@
+{
+  "documents": 1144,
+  "languages": [
+    "en",
+    "es",
+    "fr"
+  ],
+  "systems": {
+    "Presidio (default, spaCy lg)": {
+      "summary": {
+        "char_recall": {
+          "value": 0.8475196814948933,
+          "lo": 0.8407762906884172,
+          "hi": 0.8549613004635985
+        },
+        "char_precision": {
+          "value": 0.9477010497821576,
+          "lo": 0.944248677873132,
+          "hi": 0.950906489087201
+        },
+        "entity_recall": {
+          "value": 0.8657490016144107,
+          "lo": 0.8581243558914462,
+          "hi": 0.8735962171747024
+        },
+        "entity_precision": {
+          "value": 0.7710074791025077,
+          "lo": 0.7633225458468177,
+          "hi": 0.7783653119806617
+        },
+        "entity_f1": {
+          "value": 0.8156362453843681,
+          "lo": 0.8093351410867058,
+          "hi": 0.8214379788970424
+        },
+        "strict_f1": {
+          "value": 0.6954776242767742,
+          "lo": 0.6879930233480002,
+          "hi": 0.702949082550937
+        },
+        "_counts": {
+          "gold_entities": 11769.0,
+          "predicted_entities": 13638.0
+        }
+      },
+      "by_type": {
+        "ADDRESS": {
+          "n": 2094,
+          "recall_typed": 0.9933142311365807,
+          "recall_any_type": 0.9980897803247374,
+          "char_recall": 0.748690083446536
+        },
+        "CREDIT_CARD": {
+          "n": 532,
+          "recall_typed": 0.6616541353383458,
+          "recall_any_type": 0.6785714285714286,
+          "char_recall": 0.6781802864363943
+        },
+        "DATE": {
+          "n": 1887,
+          "recall_typed": 0.7058823529411765,
+          "recall_any_type": 0.7058823529411765,
+          "char_recall": 0.6195799310073796
+        },
+        "EMAIL": {
+          "n": 506,
+          "recall_typed": 0.8181818181818182,
+          "recall_any_type": 0.958498023715415,
+          "char_recall": 0.9207477432653352
+        },
+        "IBAN": {
+          "n": 514,
+          "recall_typed": 0.6556420233463035,
+          "recall_any_type": 0.8560311284046692,
+          "char_recall": 0.7403118934475604
+        },
+        "ID_NUMBER": {
+          "n": 182,
+          "recall_typed": 0.9560439560439561,
+          "recall_any_type": 0.9560439560439561,
+          "char_recall": 0.9560439560439561
+        },
+        "IP": {
+          "n": 337,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "ORG": {
+          "n": 1510,
+          "recall_typed": 0.8642384105960265,
+          "recall_any_type": 0.9178807947019868,
+          "char_recall": 0.8926298215714236
+        },
+        "PERSON": {
+          "n": 2647,
+          "recall_typed": 0.9248205515678126,
+          "recall_any_type": 0.9369097091046468,
+          "char_recall": 0.9355178431726545
+        },
+        "PHONE": {
+          "n": 688,
+          "recall_typed": 0.7819767441860465,
+          "recall_any_type": 0.7863372093023255,
+          "char_recall": 0.8054972513743128
+        },
+        "URL": {
+          "n": 872,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        }
+      }
+    },
+    "PII Lens rules": {
+      "summary": {
+        "char_recall": {
+          "value": 0.5787109746216251,
+          "lo": 0.5706063720452209,
+          "hi": 0.5862996037199354
+        },
+        "char_precision": {
+          "value": 0.9758533150033315,
+          "lo": 0.9732452184468066,
+          "hi": 0.9781680879046286
+        },
+        "entity_recall": {
+          "value": 0.4937547795054805,
+          "lo": 0.48654594686072095,
+          "hi": 0.5015342652574156
+        },
+        "entity_precision": {
+          "value": 0.9527791441219872,
+          "lo": 0.94789246598075,
+          "hi": 0.9570501082070917
+        },
+        "entity_f1": {
+          "value": 0.6504365345869711,
+          "lo": 0.643532769911009,
+          "hi": 0.6573036838878671
+        },
+        "strict_f1": {
+          "value": 0.6132751287217372,
+          "lo": 0.6060025902359367,
+          "hi": 0.620528511821975
+        },
+        "_counts": {
+          "gold_entities": 11769.0,
+          "predicted_entities": 6099.0
+        }
+      },
+      "by_type": {
+        "ADDRESS": {
+          "n": 2094,
+          "recall_typed": 0.15663801337153774,
+          "recall_any_type": 0.15663801337153774,
+          "char_recall": 0.15753929749660392
+        },
+        "CREDIT_CARD": {
+          "n": 532,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "DATE": {
+          "n": 1887,
+          "recall_typed": 0.9841017488076311,
+          "recall_any_type": 0.9841017488076311,
+          "char_recall": 0.9806558665560456
+        },
+        "EMAIL": {
+          "n": 506,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "IBAN": {
+          "n": 514,
+          "recall_typed": 0.9922178988326849,
+          "recall_any_type": 0.9961089494163424,
+          "char_recall": 0.9941770965798808
+        },
+        "ID_NUMBER": {
+          "n": 182,
+          "recall_typed": 0.9945054945054945,
+          "recall_any_type": 0.9945054945054945,
+          "char_recall": 0.9945054945054945
+        },
+        "IP": {
+          "n": 337,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "ORG": {
+          "n": 1510,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "PERSON": {
+          "n": 2647,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "PHONE": {
+          "n": 688,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "URL": {
+          "n": 872,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        }
+      }
+    },
+    "PII Lens rules + model (q8)": {
+      "summary": {
+        "char_recall": {
+          "value": 0.9723608790900997,
+          "lo": 0.9701623761580354,
+          "hi": 0.9745288784761129
+        },
+        "char_precision": {
+          "value": 0.9811351225863757,
+          "lo": 0.9792910020225771,
+          "hi": 0.9827920896186355
+        },
+        "entity_recall": {
+          "value": 0.9908233494774408,
+          "lo": 0.9887706855791962,
+          "hi": 0.9927254271696836
+        },
+        "entity_precision": {
+          "value": 0.9632492113564669,
+          "lo": 0.9595782073813708,
+          "hi": 0.9664822387940021
+        },
+        "entity_f1": {
+          "value": 0.9768417295317016,
+          "lo": 0.9744190136606652,
+          "hi": 0.9789933784927978
+        },
+        "strict_f1": {
+          "value": 0.870056035011657,
+          "lo": 0.8642476941205152,
+          "hi": 0.8755851194875586
+        },
+        "_counts": {
+          "gold_entities": 11769.0,
+          "predicted_entities": 12680.0
+        }
+      },
+      "by_type": {
+        "ADDRESS": {
+          "n": 2094,
+          "recall_typed": 0.9899713467048711,
+          "recall_any_type": 0.9899713467048711,
+          "char_recall": 0.8800698622161848
+        },
+        "CREDIT_CARD": {
+          "n": 532,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "DATE": {
+          "n": 1887,
+          "recall_typed": 0.9841017488076311,
+          "recall_any_type": 0.9841017488076311,
+          "char_recall": 0.9806558665560456
+        },
+        "EMAIL": {
+          "n": 506,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "IBAN": {
+          "n": 514,
+          "recall_typed": 0.9922178988326849,
+          "recall_any_type": 0.9961089494163424,
+          "char_recall": 0.9941770965798808
+        },
+        "ID_NUMBER": {
+          "n": 182,
+          "recall_typed": 0.9945054945054945,
+          "recall_any_type": 0.9945054945054945,
+          "char_recall": 0.9945054945054945
+        },
+        "IP": {
+          "n": 337,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "ORG": {
+          "n": 1510,
+          "recall_typed": 0.9768211920529801,
+          "recall_any_type": 0.9847682119205298,
+          "char_recall": 0.9405585892664603
+        },
+        "PERSON": {
+          "n": 2647,
+          "recall_typed": 0.9935776350585569,
+          "recall_any_type": 0.9954665659236872,
+          "char_recall": 0.9943431425648432
+        },
+        "PHONE": {
+          "n": 688,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "URL": {
+          "n": 872,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        }
+      }
+    }
+  },
+  "breakdown": {
+    "Presidio (default, spaCy lg)": {
+      "by_case": {
+        "lower": {
+          "char_recall": 0.818054298642534,
+          "entity_recall": 0.8421455938697318,
+          "entity_precision": 0.7343027098479842,
+          "entity_f1": 0.784535452519114,
+          "gold_entities": 1305.0
+        },
+        "orig": {
+          "char_recall": 0.8584987262278571,
+          "entity_recall": 0.8768006447063564,
+          "entity_precision": 0.7816889197156234,
+          "entity_f1": 0.8265175295273514,
+          "gold_entities": 9927.0
+        },
+        "upper": {
+          "char_recall": 0.7146174259177355,
+          "entity_recall": 0.7188081936685289,
+          "entity_precision": 0.6565143824027073,
+          "entity_f1": 0.6862505212127877,
+          "gold_entities": 537.0
+        }
+      },
+      "by_language": {
+        "en": {
+          "char_recall": 0.942199398476995,
+          "entity_recall": 0.9800478850758181,
+          "entity_precision": 0.7338773885350318,
+          "entity_f1": 0.8392839450035743,
+          "gold_entities": 3759.0
+        },
+        "es": {
+          "char_recall": 0.770882472549817,
+          "entity_recall": 0.7882289707067992,
+          "entity_precision": 0.7526225908758234,
+          "entity_f1": 0.7700143802656936,
+          "gold_entities": 3721.0
+        },
+        "fr": {
+          "char_recall": 0.8316282866585035,
+          "entity_recall": 0.8328281650734437,
+          "entity_precision": 0.829014396456257,
+          "entity_f1": 0.8309169046490251,
+          "gold_entities": 4289.0
+        }
+      }
+    },
+    "PII Lens rules": {
+      "by_case": {
+        "lower": {
+          "char_recall": 0.5708597285067873,
+          "entity_recall": 0.4735632183908046,
+          "entity_precision": 0.9464012251148545,
+          "entity_f1": 0.6312563840653729,
+          "gold_entities": 1305.0
+        },
+        "orig": {
+          "char_recall": 0.5807690029030156,
+          "entity_recall": 0.49743124811121187,
+          "entity_precision": 0.9536500579374276,
+          "entity_f1": 0.6538232373386296,
+          "gold_entities": 9927.0
+        },
+        "upper": {
+          "char_recall": 0.5594869526758072,
+          "entity_recall": 0.4748603351955307,
+          "entity_precision": 0.9514925373134329,
+          "entity_f1": 0.6335403726708074,
+          "gold_entities": 537.0
+        }
+      },
+      "by_language": {
+        "en": {
+          "char_recall": 0.5747584309208421,
+          "entity_recall": 0.46634743282787977,
+          "entity_precision": 0.9434876210979548,
+          "entity_f1": 0.6241766067295709,
+          "gold_entities": 3759.0
+        },
+        "es": {
+          "char_recall": 0.5661325742171615,
+          "entity_recall": 0.5068529965063155,
+          "entity_precision": 0.9578466226510919,
+          "entity_f1": 0.6629173989455184,
+          "gold_entities": 3721.0
+        },
+        "fr": {
+          "char_recall": 0.5921449355505524,
+          "entity_recall": 0.506411750990907,
+          "entity_precision": 0.9559859154929577,
+          "entity_f1": 0.6620941929583904,
+          "gold_entities": 4289.0
+        }
+      }
+    },
+    "PII Lens rules + model (q8)": {
+      "by_case": {
+        "lower": {
+          "char_recall": 0.9336651583710407,
+          "entity_recall": 0.9685823754789272,
+          "entity_precision": 0.9180555555555555,
+          "entity_f1": 0.9426423758310133,
+          "gold_entities": 1305.0
+        },
+        "orig": {
+          "char_recall": 0.9802594940458558,
+          "entity_recall": 0.9957691145361136,
+          "entity_precision": 0.9728255759285378,
+          "entity_f1": 0.9841636442814934,
+          "gold_entities": 9927.0
+        },
+        "upper": {
+          "char_recall": 0.9195046439628483,
+          "entity_recall": 0.9534450651769087,
+          "entity_precision": 0.9024793388429752,
+          "entity_f1": 0.9272624145468537,
+          "gold_entities": 537.0
+        }
+      },
+      "by_language": {
+        "en": {
+          "char_recall": 0.9818903180392909,
+          "entity_recall": 0.9936153232242618,
+          "entity_precision": 0.9694713328369322,
+          "entity_f1": 0.9813948546379367,
+          "gold_entities": 3759.0
+        },
+        "es": {
+          "char_recall": 0.9695485969906465,
+          "entity_recall": 0.9924751410911046,
+          "entity_precision": 0.9679037111334002,
+          "entity_f1": 0.9800354367011033,
+          "gold_entities": 3721.0
+        },
+        "fr": {
+          "char_recall": 0.966794380587484,
+          "entity_recall": 0.9869433434366985,
+          "entity_precision": 0.9538923439845592,
+          "entity_f1": 0.9701364266458394,
+          "gold_entities": 4289.0
+        }
+      }
+    }
+  }
+}

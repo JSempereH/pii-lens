@@ -1,0 +1,44 @@
+{
+  "schema": "pii-lens.calibration.v1",
+  "model": "Xenova/distilbert-base-multilingual-cased-ner-hrl@c2a4dbf",
+  "method": "split conformal, class-conditional (Mondrian), score = max P(entity) over the entity's words of the right type",
+  "calibration": {
+    "dataset": "synthetic, seed 101",
+    "documents": 1500,
+    "group": "properly cased text",
+    "entities": {
+      "PER": 2834,
+      "ORG": 1682,
+      "LOC": 1695
+    }
+  },
+  "caveat": "Calibrated on synthetic, properly cased text. The model cannot see names in all-lowercase or all-uppercase text, and no threshold fixes that.",
+  "profiles": {
+    "balanced": {
+      "description": "Default decision threshold 0.5",
+      "thresholds": {
+        "PER": 0.5,
+        "ORG": 0.5,
+        "LOC": 0.5
+      }
+    },
+    "high-recall": {
+      "description": "Calibrated to miss at most 0.5% of entities per type on cased synthetic text (observed recall: PER 99.7%; ORG 99.3%; LOC 100.0%)",
+      "alpha": 0.005,
+      "thresholds": {
+        "PER": 0.5,
+        "ORG": 0.5,
+        "LOC": 0.5
+      }
+    },
+    "max-recall": {
+      "description": "Calibrated to miss at most 0.1% per type on cased synthetic text. Measured gain over Balanced on cased text: +0.30 points at most, because the entities still missed are ones the model scores at about zero",
+      "alpha": 0.001,
+      "thresholds": {
+        "PER": 0.005,
+        "ORG": 0.005,
+        "LOC": 0.5
+      }
+    }
+  }
+}

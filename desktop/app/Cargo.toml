@@ -1,0 +1,17 @@
+[package]
+name = "pii-lens-desktop"
+version = "1.0.0"
+edition = "2024"
+license = "EUPL-1.2"
+description = "PII Lens as a desktop app, with a larger detection model run natively."
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2.5", features = [] }
+
+[dependencies]
+tauri = { version = "2.9", features = [] }
+tauri-plugin-dialog = "2.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+pii-lens-gliner = { path = "../gliner" }

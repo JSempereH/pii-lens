@@ -1,0 +1,941 @@
+{
+  "dataset": {
+    "seed": 202,
+    "documents": 1500,
+    "gold_entities": 15421
+  },
+  "systems": {
+    "naive (regex + capitalized words)": {
+      "summary": {
+        "char_recall": {
+          "value": 0.7450855766193334,
+          "lo": 0.7370772466321832,
+          "hi": 0.754177087009221
+        },
+        "char_precision": {
+          "value": 0.8773803494839308,
+          "lo": 0.8714122966600137,
+          "hi": 0.8839672691304739
+        },
+        "entity_recall": {
+          "value": 0.5388755593022502,
+          "lo": 0.5308387096774193,
+          "hi": 0.5469146238377007
+        },
+        "entity_precision": {
+          "value": 0.6314589665653495,
+          "lo": 0.6221394358701436,
+          "hi": 0.6408657097768092
+        },
+        "entity_f1": {
+          "value": 0.5815051957594206,
+          "lo": 0.5744710467706013,
+          "hi": 0.589161389637197
+        },
+        "strict_f1": {
+          "value": 0.5249641370141003,
+          "lo": 0.5165460003531697,
+          "hi": 0.533517475831297
+        },
+        "_counts": {
+          "gold_entities": 15421.0,
+          "predicted_entities": 13160.0
+        }
+      },
+      "by_type": {
+        "ADDRESS": {
+          "n": 2762,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.1002896451846488,
+          "char_recall": 0.10933954201172968
+        },
+        "CREDIT_CARD": {
+          "n": 681,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "DATE": {
+          "n": 2516,
+          "recall_typed": 0.3887122416534181,
+          "recall_any_type": 0.6212241653418124,
+          "char_recall": 0.5183391921469789
+        },
+        "EMAIL": {
+          "n": 649,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "IBAN": {
+          "n": 664,
+          "recall_typed": 0.8765060240963856,
+          "recall_any_type": 1.0,
+          "char_recall": 0.9640162507254788
+        },
+        "ID_NUMBER": {
+          "n": 182,
+          "recall_typed": 0.8901098901098901,
+          "recall_any_type": 0.8901098901098901,
+          "char_recall": 0.8901098901098901
+        },
+        "IP": {
+          "n": 490,
+          "recall_typed": 0.8122448979591836,
+          "recall_any_type": 0.8122448979591836,
+          "char_recall": 0.6667506932190572
+        },
+        "ORG": {
+          "n": 1995,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.8486215538847118,
+          "char_recall": 0.7342937808385446
+        },
+        "PERSON": {
+          "n": 3448,
+          "recall_typed": 0.8483178654292344,
+          "recall_any_type": 0.8483178654292344,
+          "char_recall": 0.8477755529471335
+        },
+        "PHONE": {
+          "n": 831,
+          "recall_typed": 0.9422382671480144,
+          "recall_any_type": 1.0,
+          "char_recall": 0.996029776674938
+        },
+        "URL": {
+          "n": 1203,
+          "recall_typed": 0.9576059850374065,
+          "recall_any_type": 0.9576059850374065,
+          "char_recall": 0.957003383693614
+        }
+      }
+    },
+    "PII Lens rules": {
+      "summary": {
+        "char_recall": {
+          "value": 0.581281613110711,
+          "lo": 0.574045970772283,
+          "hi": 0.5885910198372426
+        },
+        "char_precision": {
+          "value": 0.9757172700615213,
+          "lo": 0.9735545366336257,
+          "hi": 0.9779200248788452
+        },
+        "entity_recall": {
+          "value": 0.4959470851436353,
+          "lo": 0.48897560975609755,
+          "hi": 0.5029711923524093
+        },
+        "entity_precision": {
+          "value": 0.952191235059761,
+          "lo": 0.948286682565583,
+          "hi": 0.9566358410397401
+        },
+        "entity_f1": {
+          "value": 0.6521980130473713,
+          "lo": 0.6458154322048462,
+          "hi": 0.6580976863753213
+        },
+        "strict_f1": {
+          "value": 0.6120325757898776,
+          "lo": 0.605125143904831,
+          "hi": 0.6188794827072788
+        },
+        "_counts": {
+          "gold_entities": 15421.0,
+          "predicted_entities": 8032.0
+        }
+      },
+      "by_type": {
+        "ADDRESS": {
+          "n": 2762,
+          "recall_typed": 0.16908037653874006,
+          "recall_any_type": 0.16908037653874006,
+          "char_recall": 0.17096460463882585
+        },
+        "CREDIT_CARD": {
+          "n": 681,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "DATE": {
+          "n": 2516,
+          "recall_typed": 0.9880763116057234,
+          "recall_any_type": 0.9880763116057234,
+          "char_recall": 0.9853087484247529
+        },
+        "EMAIL": {
+          "n": 649,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "IBAN": {
+          "n": 664,
+          "recall_typed": 0.9939759036144579,
+          "recall_any_type": 0.9969879518072289,
+          "char_recall": 0.9954096976731915
+        },
+        "ID_NUMBER": {
+          "n": 182,
+          "recall_typed": 0.9945054945054945,
+          "recall_any_type": 0.9945054945054945,
+          "char_recall": 0.9945054945054945
+        },
+        "IP": {
+          "n": 490,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "ORG": {
+          "n": 1995,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "PERSON": {
+          "n": 3448,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "PHONE": {
+          "n": 831,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "URL": {
+          "n": 1203,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        }
+      }
+    },
+    "model only (q8)": {
+      "summary": {
+        "char_recall": {
+          "value": 0.4211275485543127,
+          "lo": 0.41424824146164624,
+          "hi": 0.4282632311764616
+        },
+        "char_precision": {
+          "value": 0.9834593950813698,
+          "lo": 0.980614110561411,
+          "hi": 0.9862950159716448
+        },
+        "entity_recall": {
+          "value": 0.5270086246028144,
+          "lo": 0.5199586616716186,
+          "hi": 0.5346781940441883
+        },
+        "entity_precision": {
+          "value": 0.9197505197505198,
+          "lo": 0.9125012777266687,
+          "hi": 0.9277691911385884
+        },
+        "entity_f1": {
+          "value": 0.6700720825346522,
+          "lo": 0.6632225779437855,
+          "hi": 0.6772920472915233
+        },
+        "strict_f1": {
+          "value": 0.5506169881394513,
+          "lo": 0.5433083554910966,
+          "hi": 0.5584605071177885
+        },
+        "_counts": {
+          "gold_entities": 15421.0,
+          "predicted_entities": 9620.0
+        }
+      },
+      "by_type": {
+        "ADDRESS": {
+          "n": 2762,
+          "recall_typed": 0.9920347574221579,
+          "recall_any_type": 0.9920347574221579,
+          "char_recall": 0.798591258730954
+        },
+        "CREDIT_CARD": {
+          "n": 681,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "DATE": {
+          "n": 2516,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "EMAIL": {
+          "n": 649,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.14946070878274267,
+          "char_recall": 0.0568926584788236
+        },
+        "IBAN": {
+          "n": 664,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.025602409638554216,
+          "char_recall": 0.004273729752545771
+        },
+        "ID_NUMBER": {
+          "n": 182,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "IP": {
+          "n": 490,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "ORG": {
+          "n": 1995,
+          "recall_typed": 0.9819548872180451,
+          "recall_any_type": 0.9869674185463659,
+          "char_recall": 0.9487849283622259
+        },
+        "PERSON": {
+          "n": 3448,
+          "recall_typed": 0.994199535962877,
+          "recall_any_type": 0.9956496519721578,
+          "char_recall": 0.9944532670487238
+        },
+        "PHONE": {
+          "n": 831,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "URL": {
+          "n": 1203,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.19950124688279303,
+          "char_recall": 0.0705403133688226
+        }
+      }
+    },
+    "rules + model (q8)": {
+      "summary": {
+        "char_recall": {
+          "value": 0.9743022755730798,
+          "lo": 0.9725165877678282,
+          "hi": 0.9762604866884421
+        },
+        "char_precision": {
+          "value": 0.978360984036353,
+          "lo": 0.9767265588581954,
+          "hi": 0.9801489026387907
+        },
+        "entity_recall": {
+          "value": 0.9926723299396927,
+          "lo": 0.9911734164070612,
+          "hi": 0.9942215296714713
+        },
+        "entity_precision": {
+          "value": 0.9589590188453485,
+          "lo": 0.9555648335917929,
+          "hi": 0.9623610945154738
+        },
+        "entity_f1": {
+          "value": 0.9755244853455596,
+          "lo": 0.9735447584644279,
+          "hi": 0.9776426309354231
+        },
+        "strict_f1": {
+          "value": 0.87571570823998,
+          "lo": 0.8710981221241139,
+          "hi": 0.8809322432102245
+        },
+        "_counts": {
+          "gold_entities": 15421.0,
+          "predicted_entities": 16715.0
+        }
+      },
+      "by_type": {
+        "ADDRESS": {
+          "n": 2762,
+          "recall_typed": 0.9920347574221579,
+          "recall_any_type": 0.9920347574221579,
+          "char_recall": 0.881200082520409
+        },
+        "CREDIT_CARD": {
+          "n": 681,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "DATE": {
+          "n": 2516,
+          "recall_typed": 0.9880763116057234,
+          "recall_any_type": 0.9880763116057234,
+          "char_recall": 0.9853087484247529
+        },
+        "EMAIL": {
+          "n": 649,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "IBAN": {
+          "n": 664,
+          "recall_typed": 0.9939759036144579,
+          "recall_any_type": 0.9969879518072289,
+          "char_recall": 0.9954096976731915
+        },
+        "ID_NUMBER": {
+          "n": 182,
+          "recall_typed": 0.9945054945054945,
+          "recall_any_type": 0.9945054945054945,
+          "char_recall": 0.9945054945054945
+        },
+        "IP": {
+          "n": 490,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "ORG": {
+          "n": 1995,
+          "recall_typed": 0.9819548872180451,
+          "recall_any_type": 0.9869674185463659,
+          "char_recall": 0.9487849283622259
+        },
+        "PERSON": {
+          "n": 3448,
+          "recall_typed": 0.994199535962877,
+          "recall_any_type": 0.9956496519721578,
+          "char_recall": 0.9944532670487238
+        },
+        "PHONE": {
+          "n": 831,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "URL": {
+          "n": 1203,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        }
+      }
+    },
+    "model only (fp16)": {
+      "summary": {
+        "char_recall": {
+          "value": 0.4229924604277118,
+          "lo": 0.4161307793822612,
+          "hi": 0.4297836624533656
+        },
+        "char_precision": {
+          "value": 0.9830700373272949,
+          "lo": 0.9799259820751772,
+          "hi": 0.9858925712668383
+        },
+        "entity_recall": {
+          "value": 0.5272031645159199,
+          "lo": 0.5203882230328296,
+          "hi": 0.5350228339872645
+        },
+        "entity_precision": {
+          "value": 0.9145510835913313,
+          "lo": 0.9073275862068966,
+          "hi": 0.9227436823104693
+        },
+        "entity_f1": {
+          "value": 0.6688438421649044,
+          "lo": 0.6620420569860089,
+          "hi": 0.6758692935854821
+        },
+        "strict_f1": {
+          "value": 0.5509935884672056,
+          "lo": 0.543260528538675,
+          "hi": 0.5590522914921622
+        },
+        "_counts": {
+          "gold_entities": 15421.0,
+          "predicted_entities": 9690.0
+        }
+      },
+      "by_type": {
+        "ADDRESS": {
+          "n": 2762,
+          "recall_typed": 0.9931209268645909,
+          "recall_any_type": 0.9931209268645909,
+          "char_recall": 0.7995638206949397
+        },
+        "CREDIT_CARD": {
+          "n": 681,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "DATE": {
+          "n": 2516,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "EMAIL": {
+          "n": 649,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.15562403697996918,
+          "char_recall": 0.06476840887811863
+        },
+        "IBAN": {
+          "n": 664,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.03614457831325301,
+          "char_recall": 0.006278689389542552
+        },
+        "ID_NUMBER": {
+          "n": 182,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "IP": {
+          "n": 490,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.004081632653061225,
+          "char_recall": 0.0008822788001008318
+        },
+        "ORG": {
+          "n": 1995,
+          "recall_typed": 0.9809523809523809,
+          "recall_any_type": 0.9859649122807017,
+          "char_recall": 0.9490751734874271
+        },
+        "PERSON": {
+          "n": 3448,
+          "recall_typed": 0.9947795823665894,
+          "recall_any_type": 0.9956496519721578,
+          "char_recall": 0.994706437432392
+        },
+        "PHONE": {
+          "n": 831,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "URL": {
+          "n": 1203,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.21529509559434745,
+          "char_recall": 0.07586370395913705
+        }
+      }
+    },
+    "rules + model (fp16)": {
+      "summary": {
+        "char_recall": {
+          "value": 0.974484960817821,
+          "lo": 0.9727861804340958,
+          "hi": 0.9764395127977747
+        },
+        "char_precision": {
+          "value": 0.9781668564093552,
+          "lo": 0.9763469862090008,
+          "hi": 0.9800006805061453
+        },
+        "entity_recall": {
+          "value": 0.9928668698527982,
+          "lo": 0.9915469146238377,
+          "hi": 0.9944286084477844
+        },
+        "entity_precision": {
+          "value": 0.9592227204783259,
+          "lo": 0.9557748320751352,
+          "hi": 0.9625374027528426
+        },
+        "entity_f1": {
+          "value": 0.9757548676968798,
+          "lo": 0.9737694632439488,
+          "hi": 0.9777006127106374
+        },
+        "strict_f1": {
+          "value": 0.876874261183351,
+          "lo": 0.8718678463156593,
+          "hi": 0.8819075743771795
+        },
+        "_counts": {
+          "gold_entities": 15421.0,
+          "predicted_entities": 16725.0
+        }
+      },
+      "by_type": {
+        "ADDRESS": {
+          "n": 2762,
+          "recall_typed": 0.9931209268645909,
+          "recall_any_type": 0.9931209268645909,
+          "char_recall": 0.8819663434617312
+        },
+        "CREDIT_CARD": {
+          "n": 681,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "DATE": {
+          "n": 2516,
+          "recall_typed": 0.9880763116057234,
+          "recall_any_type": 0.9880763116057234,
+          "char_recall": 0.9853087484247529
+        },
+        "EMAIL": {
+          "n": 649,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "IBAN": {
+          "n": 664,
+          "recall_typed": 0.9939759036144579,
+          "recall_any_type": 0.9969879518072289,
+          "char_recall": 0.9954096976731915
+        },
+        "ID_NUMBER": {
+          "n": 182,
+          "recall_typed": 0.9945054945054945,
+          "recall_any_type": 0.9945054945054945,
+          "char_recall": 0.9945054945054945
+        },
+        "IP": {
+          "n": 490,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "ORG": {
+          "n": 1995,
+          "recall_typed": 0.9809523809523809,
+          "recall_any_type": 0.9859649122807017,
+          "char_recall": 0.9490751734874271
+        },
+        "PERSON": {
+          "n": 3448,
+          "recall_typed": 0.9947795823665894,
+          "recall_any_type": 0.9956496519721578,
+          "char_recall": 0.994706437432392
+        },
+        "PHONE": {
+          "n": 831,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "URL": {
+          "n": 1203,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        }
+      }
+    },
+    "model only (fp32)": {
+      "summary": {
+        "char_recall": {
+          "value": 0.4229696247721192,
+          "lo": 0.4161126721951888,
+          "hi": 0.4297913626685866
+        },
+        "char_precision": {
+          "value": 0.9831213177403089,
+          "lo": 0.9799989351695743,
+          "hi": 0.9859648812106507
+        },
+        "entity_recall": {
+          "value": 0.5272680111536217,
+          "lo": 0.5204786010124253,
+          "hi": 0.5350871550781501
+        },
+        "entity_precision": {
+          "value": 0.9147486840747239,
+          "lo": 0.9075012933264356,
+          "hi": 0.9227679950571517
+        },
+        "entity_f1": {
+          "value": 0.6689488699450827,
+          "lo": 0.6621526108111405,
+          "hi": 0.6760100703157808
+        },
+        "strict_f1": {
+          "value": 0.551015531660693,
+          "lo": 0.543304235890422,
+          "hi": 0.5589854032065088
+        },
+        "_counts": {
+          "gold_entities": 15421.0,
+          "predicted_entities": 9689.0
+        }
+      },
+      "by_type": {
+        "ADDRESS": {
+          "n": 2762,
+          "recall_typed": 0.9931209268645909,
+          "recall_any_type": 0.9931209268645909,
+          "char_recall": 0.7995638206949397
+        },
+        "CREDIT_CARD": {
+          "n": 681,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "DATE": {
+          "n": 2516,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "EMAIL": {
+          "n": 649,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.15562403697996918,
+          "char_recall": 0.06443795781241395
+        },
+        "IBAN": {
+          "n": 664,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.03614457831325301,
+          "char_recall": 0.006278689389542552
+        },
+        "ID_NUMBER": {
+          "n": 182,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "IP": {
+          "n": 490,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.004081632653061225,
+          "char_recall": 0.0008822788001008318
+        },
+        "ORG": {
+          "n": 1995,
+          "recall_typed": 0.981453634085213,
+          "recall_any_type": 0.9859649122807017,
+          "char_recall": 0.9492862608512098
+        },
+        "PERSON": {
+          "n": 3448,
+          "recall_typed": 0.9947795823665894,
+          "recall_any_type": 0.9956496519721578,
+          "char_recall": 0.994706437432392
+        },
+        "PHONE": {
+          "n": 831,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.0,
+          "char_recall": 0.0
+        },
+        "URL": {
+          "n": 1203,
+          "recall_typed": 0.0,
+          "recall_any_type": 0.2144638403990025,
+          "char_recall": 0.075691286450139
+        }
+      }
+    },
+    "rules + model (fp32)": {
+      "summary": {
+        "char_recall": {
+          "value": 0.9745154083586112,
+          "lo": 0.9728238934481367,
+          "hi": 0.9764395127977747
+        },
+        "char_precision": {
+          "value": 0.978189944987775,
+          "lo": 0.976384383380562,
+          "hi": 0.9800488476196237
+        },
+        "entity_recall": {
+          "value": 0.9929317164904999,
+          "lo": 0.9915620094191523,
+          "hi": 0.9944286084477844
+        },
+        "entity_precision": {
+          "value": 0.959225158435968,
+          "lo": 0.9558116053928847,
+          "hi": 0.9625418860698899
+        },
+        "entity_f1": {
+          "value": 0.975787443416988,
+          "lo": 0.9738099420009165,
+          "hi": 0.9777444810510766
+        },
+        "strict_f1": {
+          "value": 0.8768469841664851,
+          "lo": 0.8718678463156593,
+          "hi": 0.8818941504178274
+        },
+        "_counts": {
+          "gold_entities": 15421.0,
+          "predicted_entities": 16726.0
+        }
+      },
+      "by_type": {
+        "ADDRESS": {
+          "n": 2762,
+          "recall_typed": 0.9931209268645909,
+          "recall_any_type": 0.9931209268645909,
+          "char_recall": 0.8819663434617312
+        },
+        "CREDIT_CARD": {
+          "n": 681,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "DATE": {
+          "n": 2516,
+          "recall_typed": 0.9880763116057234,
+          "recall_any_type": 0.9880763116057234,
+          "char_recall": 0.9853087484247529
+        },
+        "EMAIL": {
+          "n": 649,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "IBAN": {
+          "n": 664,
+          "recall_typed": 0.9939759036144579,
+          "recall_any_type": 0.9969879518072289,
+          "char_recall": 0.9954096976731915
+        },
+        "ID_NUMBER": {
+          "n": 182,
+          "recall_typed": 0.9945054945054945,
+          "recall_any_type": 0.9945054945054945,
+          "char_recall": 0.9945054945054945
+        },
+        "IP": {
+          "n": 490,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "ORG": {
+          "n": 1995,
+          "recall_typed": 0.981453634085213,
+          "recall_any_type": 0.9859649122807017,
+          "char_recall": 0.9492862608512098
+        },
+        "PERSON": {
+          "n": 3448,
+          "recall_typed": 0.9947795823665894,
+          "recall_any_type": 0.9956496519721578,
+          "char_recall": 0.994706437432392
+        },
+        "PHONE": {
+          "n": 831,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        },
+        "URL": {
+          "n": 1203,
+          "recall_typed": 1.0,
+          "recall_any_type": 1.0,
+          "char_recall": 1.0
+        }
+      }
+    }
+  },
+  "latency": {
+    "q8": {
+      "mean_ms": 48.200593381999944,
+      "median_ms": 46.347812000001795,
+      "p95_ms": 68.5815350000048,
+      "load_s": 0.78701576,
+      "weights_note": "Node onnxruntime CPU, not a browser"
+    },
+    "fp16": {
+      "mean_ms": 74.45045152533321,
+      "median_ms": 72.75687399999879,
+      "p95_ms": 103.94414699999834,
+      "load_s": 1.461143269,
+      "weights_note": "Node onnxruntime CPU, not a browser"
+    },
+    "fp32": {
+      "mean_ms": 74.55696672399993,
+      "median_ms": 72.79403649999949,
+      "p95_ms": 112.47279200000048,
+      "load_s": 2.114496566,
+      "weights_note": "Node onnxruntime CPU, not a browser"
+    },
+    "rules": {
+      "mean_ms": 0.34162086933343394,
+      "median_ms": 0.3001540000022942,
+      "p95_ms": 0.44138999999995576
+    }
+  },
+  "headline": {
+    "name": "rules + model (q8)",
+    "by_language": {
+      "de": {
+        "char_recall": 0.9815643258561126,
+        "entity_recall": 0.9986308871851041,
+        "entity_precision": 0.9702668360864041,
+        "entity_f1": 0.9842445545797753,
+        "gold_entities": 3652.0
+      },
+      "en": {
+        "char_recall": 0.9823382607026301,
+        "entity_recall": 0.99414737962224,
+        "entity_precision": 0.9711729622266402,
+        "entity_f1": 0.9825258864916615,
+        "gold_entities": 3759.0
+      },
+      "es": {
+        "char_recall": 0.9693859292395283,
+        "entity_recall": 0.9930126310131685,
+        "entity_precision": 0.969605626726953,
+        "entity_f1": 0.9811695480199656,
+        "gold_entities": 3721.0
+      },
+      "fr": {
+        "char_recall": 0.9656620715987939,
+        "entity_recall": 0.9860107251107484,
+        "entity_precision": 0.9304712041884817,
+        "entity_f1": 0.9574361988083314,
+        "gold_entities": 4289.0
+      }
+    },
+    "by_case": {
+      "lower": {
+        "char_recall": 0.9377181208053691,
+        "entity_recall": 0.9754004576659039,
+        "entity_precision": 0.9256582343830666,
+        "entity_f1": 0.9498785800098776,
+        "gold_entities": 1748.0
+      },
+      "orig": {
+        "char_recall": 0.981428751077896,
+        "entity_recall": 0.9965554194733619,
+        "entity_precision": 0.9658107532983402,
+        "entity_f1": 0.9809422458864252,
+        "gold_entities": 13064.0
+      },
+      "upper": {
+        "char_recall": 0.9260518900009718,
+        "entity_recall": 0.9589490968801314,
+        "entity_precision": 0.9117647058823529,
+        "entity_f1": 0.9347618432941784,
+        "gold_entities": 609.0
+      }
+    }
+  }
+}

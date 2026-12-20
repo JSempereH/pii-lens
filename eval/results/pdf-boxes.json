@@ -1,0 +1,100 @@
+{
+  "note": "Share of entity occurrences where every glyph is at least 98% covered by the drawn boxes. before = fixed Helvetica proportions, after = widths learned from the document. Synthetic PDFs, MuPDF glyph boxes as ground truth.",
+  "configs": {
+    "courier": {
+      "occurrences": 460,
+      "fully_covered_before": 0.9152,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.5
+    },
+    "courier-large": {
+      "occurrences": 499,
+      "fully_covered_before": 0.986,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.46
+    },
+    "dejavu-sans": {
+      "occurrences": 470,
+      "fully_covered_before": 1.0,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.23
+    },
+    "dejavu-serif": {
+      "occurrences": 468,
+      "fully_covered_before": 1.0,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.16
+    },
+    "helvetica": {
+      "occurrences": 459,
+      "fully_covered_before": 1.0,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.16
+    },
+    "helvetica-bold": {
+      "occurrences": 473,
+      "fully_covered_before": 1.0,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.17
+    },
+    "helvetica-charspace": {
+      "occurrences": 465,
+      "fully_covered_before": 1.0,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.33
+    },
+    "helvetica-condensed": {
+      "occurrences": 462,
+      "fully_covered_before": 1.0,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.16
+    },
+    "helvetica-small": {
+      "occurrences": 449,
+      "fully_covered_before": 1.0,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.17
+    },
+    "mupdf-courier": {
+      "occurrences": 460,
+      "fully_covered_before": 0.9152,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.5
+    },
+    "mupdf-helv-justified": {
+      "occurrences": 543,
+      "fully_covered_before": 0.9926,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.06
+    },
+    "mupdf-times-bold-left": {
+      "occurrences": 458,
+      "fully_covered_before": 0.9432,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.16
+    },
+    "mupdf-times-justified": {
+      "occurrences": 523,
+      "fully_covered_before": 0.9809,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.08
+    },
+    "times": {
+      "occurrences": 460,
+      "fully_covered_before": 0.9913,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 2.14
+    },
+    "times-wordspace": {
+      "occurrences": 923,
+      "fully_covered_before": 1.0,
+      "fully_covered_after": 1.0,
+      "mean_excess_chars_after": 1.75
+    }
+  },
+  "overall": {
+    "occurrences": 7572,
+    "fully_covered_before": 0.983,
+    "fully_covered_after": 1.0
+  }
+}

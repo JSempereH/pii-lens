@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Lint, typecheck, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - run: npm run licenses -- --check
+
+  e2e:
+    name: End-to-end (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  eval:
+    name: Evaluation package tests (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: eval/pyproject.toml
+      - run: python -m pip install -e "eval[dev]"
+      - run: python -m pytest eval/tests
+
+  desktop:
+    name: Desktop app (Rust format, lint, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: System packages for Tauri (WebKitGTK)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libssl-dev libxdo-dev \
+            libayatana-appindicator3-dev librsvg2-dev
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            desktop/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('desktop/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-
+      # The app embeds the desktop web build at compile time, so it has to exist first.
+      - run: npm ci
+      - run: npm run build:desktop
+      - run: cargo fmt --all --check
+        working-directory: desktop
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+        working-directory: desktop
+      # The parity test needs the model and is skipped here (see desktop-parity below).
+      - run: cargo test --workspace --locked
+        working-directory: desktop
+      - run: npm run licenses:rust -- --check
+
+  # Manual only: downloads the quantized model from the project's GitHub release (desktop/README.md)
+  # and checks the Rust engine against the Python package's output.
+  desktop-parity:
+    name: Desktop engine parity with the real model (manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: rustup toolchain install stable --profile minimal
+      - run: node scripts/desktop-model.mjs --download "$RUNNER_TEMP/model"
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/data
+      - run: cargo test --release --locked -p pii-lens-gliner
+        working-directory: desktop
+        env:
+          GLINER_MODEL_DIR: ${{ runner.temp }}/model
+
+  # Manual only (Actions tab, "Run workflow"): downloads the real model from Hugging Face.
+  e2e-model:
+    name: End-to-end with the real model (manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/model.spec.ts
+        env:
+          PII_LENS_E2E_MODEL: live

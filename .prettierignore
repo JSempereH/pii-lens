@@ -1,0 +1,24 @@
+dist
+coverage
+playwright-report
+test-results
+node_modules
+package-lock.json
+eval/.venv
+
+# generated
+docs/third-party.md
+docs/third-party-rust.md
+docs/results.md
+eval/results
+eval/data
+eval/.model-cache
+
+# Unmodified third-party copies (see eval/datasets/NOTICE.md)
+eval/datasets
+
+# Desktop app: Rust build output and a generated test fixture
+desktop/target
+desktop/gliner/tests/fixtures
+desktop/app/gen
+dist-desktop

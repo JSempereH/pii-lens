@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pii-eval"
+version = "0.0.0"
+description = "Offline evaluation harness for PII Lens. Separate from the web app."
+requires-python = ">=3.10"
+license = { text = "EUPL-1.2" }
+dependencies = []  # standard library only: the evaluation is easy to audit and reproduce
+
+[project.optional-dependencies]
+dev = ["pytest"]
+# Only for eval/pdf-boxes: MuPDF is the independent measuring instrument, not part of the app.
+pdf = ["pymupdf", "reportlab"]
+# Only for eval/external/prepare.py: reads the parquet files of the third-party datasets.
+external = ["pyarrow"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
