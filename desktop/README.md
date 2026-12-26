@@ -64,6 +64,17 @@ gh release create desktop-model-v1 --title "Desktop model (GLiNER multi-PII, 8-b
 If the pins in `app/src/main.rs` ever change, publish under a new tag and point `PII_LENS_MODEL_URL` at it.
 Once published, the URL can be made the default in `scripts/desktop-model.mjs` (`RELEASE_URL`).
 
+## Reviewing the candidates
+
+Extended detection finds more, and more of it is wrong, so the window has a panel the browser version
+does not have. It counts the values that may be personal data (and their mentions), how many are still
+to review, confirmed, or left visible, and lists them with their context, least certain first.
+
+- **Mask** or **Leave visible** applies to every mention of the value. What is not reviewed is masked.
+- **Show** selects the box on the page of the PDF. A value with several mentions goes to the next one.
+- Filter by type or state, search, and decide on everything that is listed at once.
+- Keys in the list: up and down move, `M` masks, `L` leaves visible, `U` undoes, Enter shows.
+
 ## Layout
 
 ```
@@ -87,7 +98,10 @@ GLINER_MODEL_DIR=~/.local/share/org.piilens.desktop/models/gliner-multi-pii-q8 \
   cargo test --release -p pii-lens-gliner
 ```
 
-The TypeScript side is covered by `npm run check` (extended detector, panel, CSP).
+The TypeScript side is covered by `npm run check` (extended detector, panels, CSP).
+
+One difference from the Python package is on purpose: it drops the words of a piece after the first 384,
+which happens in tables of figures and letter-spaced text. The app analyses them in a second window.
 
 CI (`.github/workflows/ci.yml`, job `desktop`) runs `cargo fmt --check`, `clippy -D warnings` and
 `cargo test` on every push, and checks that the crate license list
@@ -97,7 +111,7 @@ runs the parity test.
 ### End-to-end tests of the window
 
 `e2e/pdf.e2e.ts` drives the real app over WebDriver: it opens synthetic PDFs, compares the findings
-with and without extended detection, exports through the GTK save dialog and reads the saved file back
+with and without extended detection, leaves a candidate visible from the review panel, exports through the GTK save dialog and reads the saved file back
 by OCR (black boxes whitened first, with a control that the same check does read the values when
 nothing covers them). It needs a display, a release build (`make desktop`),
 [`tauri-driver`](https://crates.io/crates/tauri-driver), `WebKitWebDriver` (Debian and Ubuntu package
@@ -108,6 +122,11 @@ cargo install tauri-driver --locked
 tauri-driver &                       # listens on 127.0.0.1:4444
 PII_LENS_DESKTOP_E2E=1 npx vitest run --config desktop/e2e/vitest.config.ts
 ```
+
+It also opens a scan with a digital stamp (OCR) and a Word document. With `PII_LENS_E2E_MODEL=live` it
+turns on the optional browser model too (138 MB from Hugging Face), checks that it finds a name, and waits two
+minutes to check that memory stays flat: WebKit's WebAssembly compiler used to take all of it
+(`tame_webassembly_compiler` in `app/src/main.rs`).
 
 It uses the installed model and the app's saved settings, and its windows appear on screen while it
 runs. Not in CI (no display there).

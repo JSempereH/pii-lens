@@ -1,3 +1,4 @@
+import { useT } from "../i18n";
 import { useState } from "react";
 import type { Span } from "../core/types";
 import { CONFIDENCE_LABEL, confidenceOf, ENTITY_META } from "./entity";
@@ -19,13 +20,14 @@ function excerpt(value: string): string {
 }
 
 export function FindingsList({ text, spans, onToggle }: Props) {
+  const t = useT();
   const [expanded, setExpanded] = useState(false);
-  if (spans.length === 0) return <p className="text-sm text-slate-500">No findings.</p>;
+  if (spans.length === 0) return <p className="text-sm text-slate-500">{t("No findings.")}</p>;
   const limit = expanded ? MAX_ROWS : FIRST_ROWS;
   const shown = spans.slice(0, limit);
   return (
     <>
-      <ul className="divide-y divide-white/5" aria-label="Findings">
+      <ul className="divide-y divide-white/5" aria-label={t("Findings")}>
         {shown.map((s, i) => {
           const value = text.slice(s.start, s.end);
           const confidence = confidenceOf(s.score);
@@ -41,7 +43,7 @@ export function FindingsList({ text, spans, onToggle }: Props) {
               <span
                 className={`hl ${ENTITY_META[s.type].className} w-28 shrink-0 !px-2 text-center text-xs`}
               >
-                {ENTITY_META[s.type].label}
+                {t(ENTITY_META[s.type].label)}
               </span>
               <span className="min-w-[9rem] flex-1">
                 <span className="block truncate font-mono text-sm text-slate-200" title={value}>
@@ -55,25 +57,25 @@ export function FindingsList({ text, spans, onToggle }: Props) {
                 <button
                   type="button"
                   className="btn-ghost shrink-0 !px-3 !py-1 !text-xs"
-                  title="Applies to every occurrence of this value"
-                  aria-label={`${ignored ? "Mask again" : "Ignore"} ${excerpt(value)}`}
+                  title={t("Applies to every occurrence of this value")}
+                  aria-label={`${ignored ? t("Mask again") : t("Ignore")} ${excerpt(value)}`}
                   onClick={() => {
                     onToggle(s);
                   }}
                 >
-                  {ignored ? "Mask again" : "Ignore"}
+                  {ignored ? t("Mask again") : t("Ignore")}
                 </button>
               )}
               <span
                 className="flex shrink-0 items-center gap-2"
-                title={`${CONFIDENCE_LABEL[confidence]} confidence`}
+                title={t("{0} confidence", t(CONFIDENCE_LABEL[confidence]))}
               >
                 <progress
                   className="meter"
                   data-confidence={confidence}
                   value={pct}
                   max={100}
-                  aria-label={`Confidence ${String(pct)} percent`}
+                  aria-label={t("Confidence {0} percent", pct)}
                 />
                 <span className="w-9 text-right font-mono text-xs text-slate-400">{pct}%</span>
               </span>
@@ -89,12 +91,18 @@ export function FindingsList({ text, spans, onToggle }: Props) {
             setExpanded(true);
           }}
         >
-          Show all {Math.min(spans.length, MAX_ROWS)} findings
+          {t("Show all ")}
+          {Math.min(spans.length, MAX_ROWS)}
+          {t(" findings")}
         </button>
       )}
       {expanded && spans.length > MAX_ROWS && (
         <p className="pt-3 text-xs text-slate-500">
-          Showing the first {MAX_ROWS} of {spans.length} findings. All of them are masked.
+          {t("Showing the first ")}
+          {MAX_ROWS}
+          {t(" of ")}
+          {spans.length}
+          {t(" findings. All of them are masked.")}
         </p>
       )}
     </>

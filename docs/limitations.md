@@ -31,7 +31,10 @@ measured on synthetic data and should be read as comparisons, not as real-world 
   values are missed or boxed wrongly: on synthetic scans 91.9% of entities were fully covered, against 94.2%
   with a perfect reader. Photos taken at an angle, handwriting, stamps, tables and columns were not
   measured. It is slow in a browser, about 11 to 16 seconds for a dense A4 page. Check the result by eye.
-- **Handwriting and pictures inside pages that have text** are not analysed. In a PDF, filled-in form
+- **Pictures inside PDF pages that have text** (a scan with a digital stamp, a photo of an identity card in
+  a report) are read with OCR when together they cover 4% of the page or more and the text layer does not
+  already lie over them. Smaller pictures are not read, and neither are drawings made of lines (text turned
+  into outlines). Each such page takes as long as a scanned one. Handwriting is not read. Filled-in form
   fields and annotations are read from the text their appearance draws, and a finding in one covers the
   whole field. Text a field shows only when clicked, and attached files, are not read.
 - **Context is not understood.** A rare disease or job title next to a small town can identify someone
@@ -44,6 +47,15 @@ measured on synthetic data and should be read as comparisons, not as real-world 
 - Asterisks keep the length (and optionally the last characters) of what they hide.
 - Substitutes are readable fakes. Formats stay valid, so a fake IBAN or card number passes a checksum
   and could, by chance, be real. Written-out dates and custom terms fall back to tags.
+- **Repeats.** A value found once is masked in its other mentions too (across a line break, in capitals,
+  without accents). Values the model finds are only repeated when they have several words and start and
+  end with a capital letter, because it also marks nouns such as "the patient". On 48 clinical letters
+  this raised character recall from 90.8% to 91.3% and lowered precision from 58.2% to 57.9%. A single
+  surname on its own ("García" after "María García López") is not looked for.
+- **AEPD style** keeps four digits of a DNI, NIE or Spanish passport. Next to a name that still identifies a
+  person. In PDFs and images the whole number is covered instead. Foreign documents get a bar.
+- **Profiles** can leave types readable ("Publish" leaves organizations). They are counted as left visible.
+- **Batches** (desktop app) have no page view, and the certificate is a record that is not signed.
 - Review decisions apply to a value everywhere in the document, not to one occurrence.
 - **Restoring after an AI chat** works for tags and substitutes only. Text that goes through a chat tool
   with those placeholders is pseudonymized data, not anonymous: this page can reverse it. The mapping
@@ -59,14 +71,14 @@ measured on synthetic data and should be read as comparisons, not as real-world 
   images, embedded objects, charts, SmartArt diagrams, building blocks and custom XML parts are kept
   untouched and listed as a warning.
 - **PDF:** every page is rasterized, so the file grows and loses its text layer (no selection, search or
-  accessibility). Black boxes come from _computed_ character positions: pdf.js gives a start and a width
-  per text item, not per character. The width of each character is read from the glyphs pdf.js draws,
-  and learned from the document's own items where it cannot be read; kerning inside an item is not
-  modelled. On 7,572 synthetic cases in 15 layouts every glyph was covered (`eval/pdf-boxes/README.md`),
-  and on 21 synthetic PDFs from the test suite plus 18 from four other producers, checked on the rendered
-  output, no pixel of a value survived (`make pdf-visual`). That is not a guarantee: Word, LibreOffice,
-  InDesign, Type 3 fonts and right-to-left text were not measured. Boxes are widened to whole words and padded by one character, so they
-  sometimes cover a neighbouring character. The app shows the redacted pages so you can check them, and
+  accessibility). The boxes use the position of every character, read from the drawing instructions pdf.js
+  runs (kerning, spacing, scaling and rotation included). Where a text item cannot be matched to them, the
+  positions are estimated from character widths and the box gets a wider margin. On 7,281 synthetic cases
+  in 15 layouts every glyph was covered (`eval/pdf-boxes/README.md`), and on the 26 synthetic PDFs of the
+  test suite, checked on the rendered output, no pixel of a value survived (`make pdf-visual`). That is
+  not a guarantee: Word, LibreOffice (we could not run it on the test machine), InDesign, Type 3 fonts, right-to-left and vertical text were not
+  measured. Boxes are widened to whole words. They stop short of the next word when positions are known,
+  but text at an angle or lines set very close together can still lose part of a neighbour. The app shows the redacted pages so you can check them, and
   you should. Why the output is not an editable or searchable PDF: `docs/decisions/0010`.
 - **PDF, keeping pages unchanged (optional, off by default):** pages that were analysed and have no finding
   can be copied as they were. They keep their selectable text, so whatever the detectors missed on them
@@ -94,6 +106,11 @@ measured on synthetic data and should be read as comparisons, not as real-world 
 - Threshold calibration gives a statement about the miss rate **under exchangeability** (new text that
   looks like the calibration text). It does not transfer to other kinds of text, and it cannot help with
   entities the model scores at zero.
+- **Forms**: the 138 MB model can take the label on the next line for part of a name ("Ana Ruiz", then "Domicilio:").
+  Known labels in front of a colon are given back (`src/core/ner/form-labels.ts`); one that is not in that list, or
+  has no colon after it, can still be covered. Nothing is left visible by this; the output just loses the label.
+- **The larger model in the browser** is slow (12 to 20 s for 2,600 characters on a laptop), takes a 411 MB download
+  and up to 1.7 GB of memory, and was only tried in Chromium. Its file is published by a third party and pinned by hash.
 - Single-threaded WASM: a long document takes seconds the first time. Edits after that are cheap
   (`docs/performance.md`).
 

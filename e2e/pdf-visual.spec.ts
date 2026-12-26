@@ -19,10 +19,14 @@ import {
 import {
   HAND_FIXTURES,
   HTML_FIXTURES,
+  SCAN_FIXTURES,
   handPdf,
   handSecrets,
   htmlDocument,
   htmlSecrets,
+  scanHtml,
+  scanPdf,
+  scanSecrets,
   type HtmlFixture,
 } from "./pdf-visual/fixtures";
 
@@ -300,6 +304,26 @@ test.describe("PDF redaction, checked on the rendered pages", () => {
         fx.name,
         fx.description,
         Buffer.from(handPdf(fx)),
+        secrets,
+        page,
+        context,
+        testInfo,
+      );
+      expectCovered(result, secrets);
+    });
+  }
+
+  for (const fx of SCAN_FIXTURES) {
+    test(`${fx.name}: ${fx.description}`, async ({ page, context, browser }, testInfo) => {
+      const scanner = await browser.newPage({ viewport: { width: 1224, height: 1584 } });
+      await scanner.setContent(scanHtml(fx));
+      const jpeg = await scanner.screenshot({ type: "jpeg", quality: 95 });
+      await scanner.close();
+      const secrets = scanSecrets(fx);
+      const result = await check(
+        fx.name,
+        fx.description,
+        Buffer.from(scanPdf(fx, jpeg)),
         secrets,
         page,
         context,

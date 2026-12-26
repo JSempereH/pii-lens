@@ -5,7 +5,7 @@ const SEPARATOR = /[ -]/;
 const DNI_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE";
 
 /** Compact form without separators. */
-const compact = (s: string): string => s.replace(/[ -]/g, "");
+const compact = (s: string): string => s.replace(/[ .-]/g, "");
 
 /**
  * With separators, letters must be uppercase. This keeps ordinary words such as
@@ -16,12 +16,18 @@ const caseOk = (raw: string): boolean => !SEPARATOR.test(raw) || raw === raw.toU
 export const dniRule: Rule = {
   id: "id.es-dni",
   type: "ID_NUMBER",
-  pattern: new RegExp(String.raw`${NB}\d{8}[ \-]?[A-Za-z]${NA}`, "gu"),
+  // Also with thousands separators, as many Spanish forms print it: "12.345.678-Z", "1.234.567 L".
+  pattern: new RegExp(
+    String.raw`${NB}(?:\d{8}|(?<![.,])\d{1,2}\.\d{3}\.\d{3})[ \-]?[A-Za-z]${NA}`,
+    "gu",
+  ),
   refine: (m) => {
     const raw = m[0];
     if (!caseOk(raw)) return null;
-    const id = compact(raw);
+    const id = compact(raw).padStart(9, "0");
     if (dniLetterOk(id)) return whole(m, 1);
+    // "12.345.678 A" can be an amount and the next word, so dots need the right letter.
+    if (raw.includes(".") && raw.includes(" ")) return null;
     // Right shape, wrong control letter: probably a typo of a real DNI.
     const letter = id.slice(-1);
     return letter === letter.toUpperCase() && DNI_LETTERS.includes(letter) ? whole(m, 0.5) : null;

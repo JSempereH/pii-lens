@@ -3,8 +3,8 @@ import { join, relative, sep } from "node:path";
 import ts from "typescript";
 
 /**
- * Keeps model code in one place. Only the worker, its backend adapter and the OCR
- * engine adapter may import the inference libraries, and only one hook may spawn the worker. That
+ * Keeps model code in one place. Only the workers' shared setup, its backend adapter and the OCR
+ * engine adapter may import the inference libraries, and only one hook may spawn the workers. That
  * keeps the audit surface small: reviewers read two files to see what touches
  * the model runtime.
  */
@@ -12,7 +12,7 @@ const SRC_ROOT = join(import.meta.dirname, "..");
 
 const LIBRARY = /^(@huggingface\/|onnxruntime|tesseract\.js)/;
 const MAY_IMPORT_LIBRARIES = new Set([
-  "core/ner/worker.ts",
+  "core/ner/serve.ts",
   "core/ner/transformers-backend.ts",
   // The OCR engine adapter: the only file that touches tesseract.js.
   "core/ocr/browser.ts",

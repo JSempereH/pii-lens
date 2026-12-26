@@ -1,6 +1,6 @@
 # Similar tools, and what we took from them
 
-Desktop research done in November 2026 from public documentation, repositories and model cards. Items
+Desktop research done in November 2026 (companies and the Spanish market: December 2026, below) from public documentation, repositories and model cards. Items
 marked "vendor claim" or "not verified" come from marketing pages or search snippets only, and we have
 not run any of these tools except where `eval/comparison/` says so (Presidio). The ideas are ours to
 reimplement; no code was copied. Licenses matter for any future reuse: this project is EUPL-1.2.
@@ -49,3 +49,39 @@ and term lists, and a published evaluation with its limits.
    selectable text; everything else is rebuilt as an image. Any failure to copy falls back to images.
 5. **A "mark, then commit" step for exports** with a pending count. Not done; small and mostly a clarity
    change.
+
+## Companies, and what buyers ask for (consulted 22 December 2026)
+
+From the vendors' own public pages. **Every line is a vendor claim**; we ran none of these products.
+
+| Company                    | What it offers                                                                                                                    | Source                                            |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Redactable                 | Cloud. Templates, a reason per redaction, certificates, signatures. $49 to $199 a month for 50 to 200 documents                   | <https://www.redactable.com/pricing>              |
+| CaseGuard                  | On premises. Documents, video and audio, in bulk                                                                                  | <https://caseguard.com/pricing/>                  |
+| Nymiz (Bilbao)             | 102 languages, synthetic replacements, API, on premises. About €200 a month according to <https://anonimizacion.com/>             | <https://www.nymiz.com/>                          |
+| Gesgocom Anonimiza (Spain) | Profiles per purpose, the AEPD's way of masking the DNI, ZIP batches, certificate, public official or citizen, own infrastructure | <https://www.gesgocom.es/productos/anonimizacion> |
+| Vindica AnonPDF (Spain)    | Legal documents. Its page says the text is sent to Anthropic in the US                                                            | <https://vindica.es/anonpdf>                      |
+| AnonDocs (Zaragoza)        | More than 25 Spanish identifiers. Waiting list                                                                                    | <https://anondocs.com/en>                         |
+| Limina (was Private AI)    | API and containers for developers                                                                                                 | <https://docs.getlimina.ai/>                      |
+| Nightfall                  | Data loss prevention for company applications                                                                                     | <https://www.nightfall.ai/>                       |
+
+What repeats: fast review, several documents at a time, proof of what was done, and no text left under the
+box. In Spain, also the AEPD's criterion for identity numbers. The gap this project can fill: Spanish legal
+and administrative documents, on the user's own computer, with open code and published measurements.
+
+Open source seen in the same round: Presidio now lives at `data-privacy-stack/presidio` (MIT);
+[GLiNER2-PII](https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi) and
+[bardsai v3](https://huggingface.co/bardsai/eu-pii-anonimization-multilang-v3) (measured in
+`eval/comparison/README.md`: more precise than our desktop model, less recall, so not adopted);
+[openai/privacy-filter](https://huggingface.co/openai/privacy-filter) (Apache-2.0, 800 MB or more);
+`freelawproject/x-ray` (BSD-2), which finds badly redacted PDFs; the REDACT (arXiv 2606.19881), Heimdal
+(2612.13614) and LeakageBench (2609.02207) papers.
+
+| Function asked for                                             | Here                                             |
+| -------------------------------------------------------------- | ------------------------------------------------ |
+| Review on the page, text really removed, output checked        | yes                                              |
+| Tags, asterisks, realistic substitutes, reversible             | yes                                              |
+| Spanish identifiers beyond the DNI (Social Security, CSV...)   | yes, since December 2026                         |
+| AEPD masking, profiles, batches, readable certificate, Spanish | yes, since December 2026 (`docs/decisions/0017`) |
+| Signatures, stamps, QR codes, spreadsheets, command line       | not decided                                      |
+| Users, single sign-on, SharePoint, audio, video                | not planned                                      |

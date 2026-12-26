@@ -51,6 +51,7 @@ describe("Content Security Policy", () => {
     expect(headers).toContain("Content-Security-Policy:");
     expect(headers).toContain("frame-ancestors 'none'");
     expect(headers).toContain("Referrer-Policy: no-referrer");
+    expect(headers).toContain("  Cross-Origin-Embedder-Policy: require-corp");
   });
 });
 

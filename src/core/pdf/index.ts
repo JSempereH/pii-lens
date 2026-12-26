@@ -17,20 +17,16 @@ import {
   type Rect,
 } from "./geometry";
 import { PdfCopyError, PdfSource } from "./copy";
-import {
-  collectGlyphWidths,
-  drawnText,
-  restoreWordGaps,
-  type FontMetrics,
-  type TextOps,
-} from "./metrics";
+import { readDrawnPage, type DrawnPage, type PageOps } from "./glyphs";
+import { pictureArea, wordsInside } from "./images";
+import { collectGlyphWidths, drawnText, restoreWordGaps, type FontMetrics } from "./metrics";
 import { ocrRects } from "./overlay";
 import { writePdf, type ImagePage, type KeptPage } from "./writer";
 
 /** The slice of pdf.js we use, so tests can inject the legacy Node build. */
 export interface PdfJs {
   /** Operator codes. Without them glyph widths are estimated instead of read. */
-  readonly OPS?: TextOps;
+  readonly OPS?: PageOps;
   getDocument(src: { data: Uint8Array; isEvalSupported?: boolean; useSystemFonts?: boolean }): {
     promise: Promise<PdfDocument>;
     destroy(): Promise<void>;
@@ -164,11 +160,13 @@ function fontScale(page: PdfPage, name: string): number | undefined {
   }
 }
 
+/** The text of every page and, with `ops`, what each page with text draws and where. */
 async function readItems(
   doc: PdfDocument,
-  ops?: TextOps,
-): Promise<{ pages: RawItem[][]; metrics: FontMetrics }> {
+  ops?: PageOps,
+): Promise<{ pages: RawItem[][]; metrics: FontMetrics; drawn: (DrawnPage | undefined)[] }> {
   const pages: RawItem[][] = [];
+  const drawn: (DrawnPage | undefined)[] = [];
   const metrics: FontMetrics = new Map();
   for (let n = 1; n <= doc.numPages; n++) {
     const page = await doc.getPage(n);
@@ -179,7 +177,9 @@ async function readItems(
     if (ops && page.getOperatorList && items.some((it) => it.str.trim() !== "")) {
       try {
         const list = await page.getOperatorList();
-        collectGlyphWidths(list.fnArray, list.argsArray, ops, (f) => fontScale(page, f), metrics);
+        const scaleOf = (f: string): number | undefined => fontScale(page, f);
+        drawn[n - 1] = readDrawnPage(list.fnArray, list.argsArray, ops, scaleOf);
+        collectGlyphWidths(list.fnArray, list.argsArray, ops, scaleOf, metrics);
         items = restoreWordGaps(items, drawnText(list.fnArray, list.argsArray, ops));
       } catch {
         // keep the estimate
@@ -194,7 +194,7 @@ async function readItems(
     ]);
     page.cleanup();
   }
-  return { pages, metrics };
+  return { pages, metrics, drawn };
 }
 
 /** Checks the OUTPUT: it must have no text layer at all and no document metadata. */
@@ -234,11 +234,16 @@ export async function verifyImageOnly(
   }
 }
 
-/** Reads a page that has no text layer: renders it and runs OCR. Injected so tests need no browser. */
+/** Renders a page, or one area of it, and runs OCR. Injected so tests need no browser. */
 export interface PageReader {
+  /**
+   * `area` is in PDF user space; without it the whole page is read. Word boxes are always in the
+   * pixels of the whole page rendered at `scale`.
+   */
   read(
     page: PdfPage,
     signal?: AbortSignal,
+    area?: Rect,
   ): Promise<{ readonly page: OcrPage; readonly scale: number }>;
 }
 
@@ -260,8 +265,8 @@ export interface Rasterizer {
 export async function extractRuns(pdfjs: PdfJs, bytes: Uint8Array) {
   const doc = await open(pdfjs, bytes);
   try {
-    const { pages, metrics } = await readItems(doc, pdfjs.OPS);
-    return buildDocumentText(pages, new Map(), metrics);
+    const { pages, metrics, drawn } = await readItems(doc, pdfjs.OPS);
+    return buildDocumentText(pages, new Map(), metrics, drawn);
   } finally {
     await doc.close();
   }
@@ -279,38 +284,54 @@ export async function loadPdfWith(
   try {
     if (doc.numPages > MAX_PDF_PAGES)
       throw new PdfError(`The PDF has more than ${String(MAX_PDF_PAGES)} pages.`);
-    const { pages, metrics } = await readItems(doc, pdfjs.OPS);
+    const { pages, metrics, drawn } = await readItems(doc, pdfjs.OPS);
     // A page whose text layer is empty is a scan, even when it has form fields on top.
     const empty = pages.flatMap((p, i) =>
       p.every((it) => it.whole === true || it.str.trim() === "") ? [i + 1] : [],
     );
 
+    // Pages with text can still hold a scan or a photo: a scanned letter with a digital stamp, a
+    // report with a picture of an identity card. Their text layer says nothing about those.
+    const pictures = new Map<number, Rect>();
+    for (const [i, d] of drawn.entries()) {
+      if (!d || empty.includes(i + 1)) continue;
+      const page = await doc.getPage(i + 1);
+      const area = pictureArea(i, d, page.view);
+      if (area) pictures.set(i + 1, area);
+    }
+
     // Pages with no text layer are scans. Read them with OCR when a reader is available.
     const ocr = new Map<number, OcrInput>();
-    const toRead = options.reader ? empty.slice(0, MAX_OCR_PAGES) : [];
+    const toRead = options.reader
+      ? [...empty, ...pictures.keys()].slice(0, MAX_OCR_PAGES).sort((a, b) => a - b)
+      : [];
     let done = 0;
+    const what = (n: number): string =>
+      `${pictures.size > 0 ? "page" : "scanned page"}${n === 1 ? "" : "s"}${pictures.size > 0 ? " with scans or pictures" : ""} with OCR…`;
     const readPage = async (n: number): Promise<void> => {
       options.signal?.throwIfAborted();
       const page = await doc.getPage(n);
       try {
-        const read = await options.reader?.read(page, options.signal);
-        if (read)
-          ocr.set(n - 1, {
-            words: read.page.words,
-            scale: read.scale,
-            height: (page.view[3] ?? 0) - (page.view[1] ?? 0),
-          });
+        const area = pictures.get(n);
+        const read = await options.reader?.read(page, options.signal, area);
+        if (read) {
+          // The viewport's own matrix, so that page rotation and crop box are taken into account.
+          const { transform } = page.getViewport({ scale: read.scale });
+          const words = area
+            ? wordsInside(read.page.words, transform, drawn[n - 1]?.images ?? [])
+            : read.page.words;
+          ocr.set(n - 1, { words, transform });
+        }
       } finally {
         page.cleanup();
       }
       done++;
       options.onProgress?.(
-        `Read ${String(done)} of ${String(toRead.length)} scanned pages with OCR…`,
+        `Read ${String(done)} of ${String(toRead.length)} ${what(toRead.length)}`,
       );
     };
-    options.onProgress?.(
-      `Reading ${String(toRead.length)} scanned page${toRead.length === 1 ? "" : "s"} with OCR…`,
-    );
+    if (toRead.length > 0)
+      options.onProgress?.(`Reading ${String(toRead.length)} ${what(toRead.length)}`);
     // A small pool: pages are independent, and the engine queues them if it has fewer workers.
     const queue = [...toRead];
     await Promise.all(
@@ -321,9 +342,9 @@ export async function loadPdfWith(
         },
       ),
     );
-    const { text, runs, ocrPages } = buildDocumentText(pages, ocr, metrics);
+    const { text, runs, ocrPages } = buildDocumentText(pages, ocr, metrics, drawn);
     const notices = [
-      "The output is rebuilt as page images with solid black boxes, so its text cannot be selected. Form fields and annotations are read from what they show, and a finding in one covers the whole field. Images inside pages that have text are not analysed.",
+      "The output is rebuilt as page images with solid black boxes, so its text cannot be selected. Form fields and annotations are read from what they show, and a finding in one covers the whole field. Small pictures (logos, icons) inside pages that have text are not analysed.",
     ];
     const list = (pagesList: readonly number[]): string =>
       `${pagesList.slice(0, 12).join(", ")}${pagesList.length > 12 ? "…" : ""}`;
@@ -333,9 +354,22 @@ export async function loadPdfWith(
         `Page${unread.length > 1 ? "s" : ""} ${list(unread)} ${unread.length > 1 ? "have" : "has"} no text layer and ${options.reader ? "was not read (too many scanned pages)" : "could not be read"}, so nothing on ${unread.length > 1 ? "them" : "it"} was analysed.`,
       );
     }
-    if (ocr.size > 0) {
+    const scans = empty.filter((n) => ocr.has(n - 1));
+    if (scans.length > 0) {
       notices.unshift(
-        `Scanned page${ocr.size > 1 ? "s" : ""} ${list([...ocr.keys()].map((k) => k + 1))} read with OCR, which can misread characters. Check the result by eye.`,
+        `Scanned page${scans.length > 1 ? "s" : ""} ${list(scans)} read with OCR, which can misread characters. Check the result by eye.`,
+      );
+    }
+    const readPictures = [...pictures.keys()].filter((n) => ocr.has(n - 1));
+    if (readPictures.length > 0) {
+      notices.unshift(
+        `Pictures on page${readPictures.length > 1 ? "s" : ""} ${list(readPictures)} were read with OCR as well, because they can hold text (a scan with a digital stamp, a photo of a document). OCR can misread characters. Check the result by eye.`,
+      );
+    }
+    const unreadPictures = [...pictures.keys()].filter((n) => !ocr.has(n - 1));
+    if (unreadPictures.length > 0) {
+      notices.unshift(
+        `Page${unreadPictures.length > 1 ? "s" : ""} ${list(unreadPictures)} ${unreadPictures.length > 1 ? "have" : "has"} pictures that were not read${options.reader ? " (too many pages to read)" : ""}, so nothing inside them was analysed.`,
       );
     }
 
@@ -350,9 +384,12 @@ export async function loadPdfWith(
         redactPdf(pdfjs, rasterizer, name, bytes, runs, ocrPages, edits, {
           values,
           keepUntouched: options?.keepUntouchedPages === true,
-          // Pages whose text was read (text layer or OCR). A page nobody could read is never kept.
+          // Pages whose text was read (text layer or OCR). A page nobody could read, or with a
+          // large picture nobody could read, is never kept.
           analysed: new Set(
-            pages.map((_, i) => i).filter((i) => !empty.includes(i + 1) || ocr.has(i)),
+            pages
+              .map((_, i) => i)
+              .filter((i) => ocr.has(i) || (!empty.includes(i + 1) && !pictures.has(i + 1))),
           ),
         }),
     };

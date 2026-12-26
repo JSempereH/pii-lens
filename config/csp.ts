@@ -53,11 +53,21 @@ export function buildCsp(directives = CSP_DIRECTIVES): string {
 /** Directives that only work as HTTP headers (ignored in a meta tag). */
 export const HEADER_ONLY_DIRECTIVES = ["frame-ancestors 'none'"] as const;
 
+/**
+ * With these the page is "cross-origin isolated" and WebAssembly may use several threads, which the
+ * larger model needs to be bearable. Hosts that cannot send headers get one thread.
+ */
+export const ISOLATION_HEADERS: Readonly<Record<string, string>> = {
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Embedder-Policy": "require-corp",
+};
+
 export function buildHeadersFile(): string {
   const csp = [buildCsp(), ...HEADER_ONLY_DIRECTIVES].join("; ");
   return [
     "/*",
     `  Content-Security-Policy: ${csp}`,
+    ...Object.entries(ISOLATION_HEADERS).map(([name, value]) => `  ${name}: ${value}`),
     "  Referrer-Policy: no-referrer",
     "  X-Content-Type-Options: nosniff",
     "  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()",

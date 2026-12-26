@@ -1,7 +1,12 @@
 import { defineConfig, type Plugin } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { buildCsp, buildHeadersFile, DESKTOP_CSP_DIRECTIVES } from "./config/csp.ts";
+import {
+  buildCsp,
+  buildHeadersFile,
+  DESKTOP_CSP_DIRECTIVES,
+  ISOLATION_HEADERS,
+} from "./config/csp.ts";
 
 /**
  * Injects the CSP meta tag into the production build only (the dev server
@@ -62,10 +67,14 @@ export default defineConfig(({ mode }) => ({
     // Never inline assets as data: URIs, keeps font-src and img-src strict.
     assetsInlineLimit: 0,
   },
+  // `npm run preview` behaves like a host that reads `_headers`; PLAIN_HOST=1 like one that does not.
+  preview: { headers: process.env.PLAIN_HOST ? {} : { ...ISOLATION_HEADERS } },
   test: {
     globals: true,
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
+    // Longer than the wait for an element (src/test-setup.ts), so that one reports what is missing.
+    testTimeout: 15_000,
     include: ["src/**/*.test.{ts,tsx}", "config/**/*.test.ts"],
     coverage: { provider: "v8" },
   },

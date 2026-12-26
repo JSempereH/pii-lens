@@ -1,3 +1,4 @@
+import { useT } from "../i18n";
 import { applyAll } from "../core/mask/config";
 import type { MaskConfig, MaskStrategy, MaskStrategyKind } from "../core/mask/operators";
 import { ENTITY_TYPES, type EntityType } from "../core/types";
@@ -6,7 +7,9 @@ import { ENTITY_META } from "./entity";
 interface Props {
   readonly config: MaskConfig;
   readonly counts: Readonly<Partial<Record<EntityType, number>>>;
-  readonly onChange: (config: MaskConfig) => void;
+  /** Types that stay readable unless a person masks a value. */
+  readonly leave: ReadonlySet<EntityType>;
+  readonly onChange: (config: MaskConfig, leave: ReadonlySet<EntityType>) => void;
 }
 
 const KIND_LABEL: Readonly<Record<MaskStrategyKind, string>> = {
@@ -14,6 +17,7 @@ const KIND_LABEL: Readonly<Record<MaskStrategyKind, string>> = {
   redact: "Redact, black bar",
   asterisk: "Asterisks",
   substitute: "Substitute, realistic fake",
+  aepd: "AEPD, four digits visible",
 };
 
 function strategyFor(kind: MaskStrategyKind, previous: MaskStrategy): MaskStrategy {
@@ -23,24 +27,29 @@ function strategyFor(kind: MaskStrategyKind, previous: MaskStrategy): MaskStrate
   return { kind };
 }
 
-export function MaskControls({ config, counts, onChange }: Props) {
+export function MaskControls({ config, counts, leave, onChange }: Props) {
+  const t = useT();
   const present = ENTITY_TYPES.filter((t) => (counts[t] ?? 0) > 0);
 
   if (present.length === 0) {
     return (
-      <p className="text-sm text-slate-500">Masking options appear once something is found.</p>
+      <p className="text-sm text-slate-500">
+        {t("Masking options appear once something is found.")}
+      </p>
     );
   }
 
   const set = (type: EntityType, strategy: MaskStrategy): void => {
-    onChange({ ...config, [type]: strategy });
+    const left = new Set(leave);
+    left.delete(type);
+    onChange({ ...config, [type]: strategy }, left);
   };
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <label htmlFor="mask-all" className="text-xs tracking-wide text-slate-500 uppercase">
-          Set all types
+          {t("Set all types")}
         </label>
         <select
           id="mask-all"
@@ -48,22 +57,24 @@ export function MaskControls({ config, counts, onChange }: Props) {
           value=""
           onChange={(e) => {
             const kind = e.target.value as MaskStrategyKind | "";
-            if (kind !== "") onChange(applyAll(kind));
+            if (kind !== "") onChange(applyAll(kind), new Set());
           }}
         >
-          <option value="">Choose…</option>
-          {(Object.keys(KIND_LABEL) as MaskStrategyKind[]).map((k) => (
-            <option key={k} value={k}>
-              {KIND_LABEL[k]}
-            </option>
-          ))}
+          <option value="">{t("Choose…")}</option>
+          {(Object.keys(KIND_LABEL) as MaskStrategyKind[])
+            .filter((k) => k !== "aepd")
+            .map((k) => (
+              <option key={k} value={k}>
+                {t(KIND_LABEL[k])}
+              </option>
+            ))}
         </select>
       </div>
 
       <ul className="divide-y divide-white/5">
         {present.map((type) => {
           const strategy = config[type];
-          const label = ENTITY_META[type].label;
+          const label = t(ENTITY_META[type].label);
           return (
             <li key={type} className="flex flex-wrap items-center gap-3 py-2.5">
               <span className="flex min-w-36 items-center gap-2 text-sm text-slate-200">
@@ -71,28 +82,33 @@ export function MaskControls({ config, counts, onChange }: Props) {
                 <span className="font-mono text-xs text-slate-500">{counts[type]}</span>
               </span>
               <select
-                aria-label={`Masking for ${label}`}
+                aria-label={t("Masking for {0}", label)}
                 className="field"
-                value={strategy.kind}
+                value={leave.has(type) ? "leave" : strategy.kind}
                 onChange={(e) => {
-                  set(type, strategyFor(e.target.value as MaskStrategyKind, strategy));
+                  const chosen = e.target.value as MaskStrategyKind | "leave";
+                  if (chosen === "leave") onChange(config, new Set([...leave, type]));
+                  else set(type, strategyFor(chosen, strategy));
                 }}
               >
-                {(Object.keys(KIND_LABEL) as MaskStrategyKind[]).map((k) => (
-                  <option key={k} value={k}>
-                    {KIND_LABEL[k]}
-                  </option>
-                ))}
+                <option value="leave">{t("Leave readable")}</option>
+                {(Object.keys(KIND_LABEL) as MaskStrategyKind[])
+                  .filter((k) => k !== "aepd" || type === "ID_NUMBER")
+                  .map((k) => (
+                    <option key={k} value={k}>
+                      {t(KIND_LABEL[k])}
+                    </option>
+                  ))}
               </select>
-              {strategy.kind === "asterisk" && (
+              {strategy.kind === "asterisk" && !leave.has(type) && (
                 <>
                   <label className="flex items-center gap-2 text-xs text-slate-400">
-                    Keep last
+                    {t("Keep last")}
                     <input
                       type="number"
                       min={0}
                       max={8}
-                      aria-label={`Characters to keep for ${label}`}
+                      aria-label={t("Characters to keep for {0}", label)}
                       className="field w-16"
                       value={strategy.keepLast}
                       onChange={(e) => {
@@ -102,7 +118,7 @@ export function MaskControls({ config, counts, onChange }: Props) {
                     />
                   </label>
                   <select
-                    aria-label={`Mask character for ${label}`}
+                    aria-label={t("Mask character for {0}", label)}
                     className="field"
                     value={strategy.char}
                     onChange={(e) => {

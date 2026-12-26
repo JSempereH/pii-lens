@@ -1,6 +1,7 @@
 export function Logo({ className = "size-9" }: { className?: string }) {
+  const t = useT();
   return (
-    <svg viewBox="0 0 64 64" className={className} role="img" aria-label="PII Lens logo">
+    <svg viewBox="0 0 64 64" className={className} role="img" aria-label={t("PII Lens logo")}>
       <defs>
         <linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#000" />
@@ -22,3 +23,4 @@ export function Logo({ className = "size-9" }: { className?: string }) {
     </svg>
   );
 }
+import { useT } from "../i18n";

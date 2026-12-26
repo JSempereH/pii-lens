@@ -114,6 +114,21 @@ describe("detectEntities", () => {
     }
   });
 
+  it("does not take the label of the next form field for part of a name", async () => {
+    const text = "Paciente: maria lopez\nDomicilio: calle Mayor";
+    const spans = await detectEntities(
+      text,
+      fakeBackend({
+        Maria: "I-PER",
+        maria: "I-PER",
+        Lopez: "I-PER",
+        lopez: "I-PER",
+        Domicilio: "I-PER",
+      }),
+    );
+    expect(spans.map((s) => text.slice(s.start, s.end))).toEqual(["maria lopez"]);
+  });
+
   it("clips a single enormous word instead of failing", async () => {
     const calls: number[][] = [];
     const text = `${"a".repeat(3000)} Ana`;

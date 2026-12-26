@@ -3,6 +3,7 @@ import { contactRules } from "./contact";
 import { dateRules } from "./dates";
 import { financialRules } from "./financial";
 import { idRules } from "./ids";
+import { spainRules } from "./spain";
 import type { Locale, Rule } from "./types";
 
 /**
@@ -14,6 +15,7 @@ export const RULES: readonly Rule[] = [
   ...contactRules,
   ...financialRules,
   ...idRules,
+  ...spainRules,
   ...dateRules,
   ...addressRules,
 ];

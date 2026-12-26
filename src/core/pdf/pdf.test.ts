@@ -16,9 +16,16 @@ import {
   type PdfJs,
   type Rasterizer,
 } from "./index";
-import { rectsForRanges } from "./geometry";
+import { rectsForRanges, toCanvasRect, type Rect } from "./geometry";
+import { boxesForRange } from "./overlay";
 import { writeImagePdf } from "./writer";
-import { HAND_FIXTURES, handPdf, handSecrets } from "../../../e2e/pdf-visual/fixtures";
+import {
+  HAND_FIXTURES,
+  handPdf,
+  handSecrets,
+  SCAN_FIXTURES,
+  scanPdf,
+} from "../../../e2e/pdf-visual/fixtures";
 
 const lib = pdfjs as unknown as PdfJs;
 // A 2x2 white JPEG, enough to be a valid image.
@@ -54,6 +61,20 @@ describe("pdf extraction (real pdf.js, synthetic file)", () => {
     expect(doc.text).toContain("Second page");
     expect(doc.kind).toBe("pdf");
     expect(doc.notices.join(" ")).toMatch(/rebuilt as page images/);
+  });
+
+  it("stops the box before the next word, because the glyph positions are known", async () => {
+    const { text, runs } = await extractRuns(lib, pdf);
+    const run = runs[0];
+    const g = run?.glyphs;
+    if (!run || !g) throw new Error("glyphs not matched");
+    const start = text.indexOf("maria");
+    const end = text.indexOf(" today");
+    const [rect] = rectsForRanges(runs, [{ start, end }]);
+    expect(rect?.x0).toBeGreaterThan(run.x + (g.ends[start - 2] ?? 0));
+    expect(rect?.x0).toBeLessThan(run.x + (g.starts[start] ?? 0) - 1);
+    expect(rect?.x1).toBeLessThan(run.x + (g.starts[end + 1] ?? 0));
+    expect(rect?.x1).toBeGreaterThan(run.x + (g.ends[end - 1] ?? 0) + 1);
   });
 
   it("finds PII and maps it to rectangles that sit on the page", async () => {
@@ -226,6 +247,69 @@ describe("scanned pages (a page without a text layer, read by OCR)", () => {
     await loadPdfWith(lib, spyRasterizer, "scans.pdf", many, { reader: slow });
     expect(peak).toBe(1);
   });
+});
+
+describe("pictures and rotated scans", () => {
+  /** What OCR would read: one word, at a place given in points of the page as it is displayed. */
+  const readerAt = (x: number, y: number, asked: (Rect | undefined)[] = []): PageReader => ({
+    read: (_page, _signal, area) => {
+      asked.push(area);
+      const box = [2 * x, 2 * y, 2 * x + 200, 2 * y + 30] as const;
+      const words = [{ text: "maria.example@example.org", box, confidence: 90, line: 0 }];
+      return Promise.resolve({ scale: 2, page: { width: 1224, height: 1584, words } });
+    },
+  });
+  const load = async (name: string, reader?: PageReader) => {
+    const fx = SCAN_FIXTURES.find((f) => f.name === name);
+    if (!fx) throw new Error("fixture missing");
+    return loadPdfWith(lib, fakeRasterizer, "s.pdf", scanPdf(fx, JPEG), reader ? { reader } : {});
+  };
+  /** Where the boxes over the word are, in points of the page as it is displayed. */
+  const displayed = async (doc: Awaited<ReturnType<typeof loadPdfWith>>) => {
+    if (!doc.pdf) throw new Error("no layout");
+    const start = doc.text.indexOf("maria");
+    const [rect] = boxesForRange(doc.pdf, { start, end: start + 25 });
+    if (!rect) throw new Error("no box");
+    const task = lib.getDocument({ data: doc.pdf.bytes.slice() });
+    const page = await (await task.promise).getPage(1);
+    const box = toCanvasRect(rect, page.getViewport({ scale: 1 }).transform);
+    await task.destroy();
+    return box;
+  };
+
+  it("reads a scan that has a line of digital text on it", async () => {
+    const asked: (Rect | undefined)[] = [];
+    const doc = await load("scan-stamped", readerAt(100, 200, asked));
+    expect(asked).toEqual([{ page: 0, x0: 0, y0: 0, x1: 612, y1: 792 }]);
+    expect(doc.text).toMatch(/^Signed electronically[^]*\n\nmaria\.example@example\.org$/);
+    expect(doc.ocr).toBe(true);
+    expect(doc.notices[0]).toMatch(/Pictures on page 1 were read with OCR/);
+  });
+
+  it("does not take words from outside the picture, or twice from the text layer", async () => {
+    const outside = await load("scan-in-report", readerAt(20, 700));
+    expect(outside.text).not.toContain("maria");
+    const twice = await load("scan-stamped", readerAt(60, 762));
+    expect(twice.text).not.toContain("maria");
+  });
+
+  it("says so when a picture was not read, and never keeps that page unchanged", async () => {
+    const doc = await load("scan-stamped");
+    expect(doc.notices[0]).toMatch(/Page 1 has pictures that were not read/);
+    const result = await doc.redact([], [], { keepUntouchedPages: true });
+    expect((await extractRuns(lib, result.bytes)).text.trim()).toBe("");
+  });
+
+  it.each(["scan-rotated", "scan-cropbox"])(
+    "covers the word where it is seen: %s",
+    async (name) => {
+      const box = await displayed(await load(name, readerAt(100, 200)));
+      expect(box.x).toBeCloseTo(97, 0);
+      expect(box.y).toBeCloseTo(197, 0);
+      expect(box.w).toBeCloseTo(106, 0);
+      expect(box.h).toBeCloseTo(21, 0);
+    },
+  );
 });
 
 describe("optional export that keeps pages without findings", () => {

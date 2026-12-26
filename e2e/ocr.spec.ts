@@ -65,7 +65,7 @@ test.describe("OCR", () => {
 
     const started = Date.now();
     await page
-      .locator('input[type="file"]')
+      .locator('input[aria-label="Open a file"]')
       .setInputFiles({ name: "scan.png", mimeType: "image/png", buffer: png });
     await expect(page.getByTestId("document-panel")).toContainText("Image: scan.png", {
       timeout: 200_000,
@@ -117,7 +117,7 @@ test.describe("OCR", () => {
     writeFileSync(test.info().outputPath("scan.pdf"), pdf);
 
     await page
-      .locator('input[type="file"]')
+      .locator('input[aria-label="Open a file"]')
       .setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer: Buffer.from(pdf) });
     await expect(page.getByTestId("document-panel")).toContainText("Scanned page 1 read with OCR", {
       timeout: 200_000,

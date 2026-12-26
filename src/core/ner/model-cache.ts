@@ -1,5 +1,5 @@
-import { NER_MODEL } from "./model";
-import { hasAllFiles, MODEL_CACHE_NAME } from "./verified-cache";
+import { NER_MODEL, type PinnedModel } from "./model";
+import { hasAllFiles } from "./verified-cache";
 
 export type StoredModel = "stored" | "absent" | "unsupported";
 
@@ -7,21 +7,21 @@ export type StoredModel = "stored" | "absent" | "unsupported";
  * Reports whether the model files are already in this browser, so the UI can
  * say "no download needed". Uses the Cache API, which needs a secure context.
  */
-export async function storedModelState(): Promise<StoredModel> {
+export async function storedModelState(model: PinnedModel = NER_MODEL): Promise<StoredModel> {
   if (typeof caches === "undefined") return "unsupported";
   try {
-    if (!(await caches.has(MODEL_CACHE_NAME))) return "absent";
-    const cache = await caches.open(MODEL_CACHE_NAME);
-    return (await hasAllFiles(cache)) ? "stored" : "absent";
+    if (!(await caches.has(model.cacheName))) return "absent";
+    const cache = await caches.open(model.cacheName);
+    return (await hasAllFiles(cache, model)) ? "stored" : "absent";
   } catch {
     return "unsupported";
   }
 }
 
 /** Deletes the downloaded model from this browser. Returns true if something was removed. */
-export async function deleteStoredModel(): Promise<boolean> {
+export async function deleteStoredModel(model: PinnedModel = NER_MODEL): Promise<boolean> {
   if (typeof caches === "undefined") return false;
-  return caches.delete(MODEL_CACHE_NAME);
+  return caches.delete(model.cacheName);
 }
 
 /**
@@ -36,4 +36,5 @@ export async function requestPersistentStorage(): Promise<void> {
   }
 }
 
-export const MODEL_DOWNLOAD_MB = Math.round(NER_MODEL.totalBytes / 1_000_000);
+export const downloadMb = (model: PinnedModel): number => Math.round(model.totalBytes / 1_000_000);
+export const MODEL_DOWNLOAD_MB = downloadMb(NER_MODEL);

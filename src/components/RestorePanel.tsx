@@ -1,3 +1,4 @@
+import { locale, useT } from "../i18n";
 import { useMemo, useState } from "react";
 import { useCopy } from "../hooks/useCopy";
 import { saveText } from "./download";
@@ -10,6 +11,7 @@ import { where } from "../core/desktop";
  * memory and disappears when the page closes, unless the user downloads it.
  */
 export function RestorePanel({ mapping }: { readonly mapping: readonly MappingEntry[] }) {
+  const t = useT();
   const [reply, setReply] = useState("");
   const { copied, copy } = useCopy();
   const result = useMemo(() => restore(reply, mapping), [reply, mapping]);
@@ -18,9 +20,9 @@ export function RestorePanel({ mapping }: { readonly mapping: readonly MappingEn
     <details className="glass group p-5" data-testid="restore-panel">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-white">
         <span>
-          Restore after an AI chat
+          {t("Restore after an AI chat")}
           <span className="ml-2 font-normal text-slate-400">
-            put the original values back into a reply
+            {t("put the original values back into a reply")}
           </span>
         </span>
         <span aria-hidden className="text-slate-400 transition group-open:rotate-180">
@@ -29,13 +31,16 @@ export function RestorePanel({ mapping }: { readonly mapping: readonly MappingEn
       </summary>
       <div className="mt-4 space-y-3">
         <p className="text-xs leading-5 text-slate-500">
-          Paste a text that contains the placeholders of the masked text above (
-          {mapping.length.toLocaleString("en-US")} known). They are replaced by the original values
-          here, in {where().place}. The result is personal data again. The masked text you share is
-          pseudonymized, not anonymous, because this mapping can reverse it.
+          {t("Paste a text that contains the placeholders of the masked text above (")}
+          {mapping.length.toLocaleString(locale())}
+          {t(" known). They are replaced by the original values here, in ")}
+          {t(where().place)}
+          {t(
+            ". The result is personal data again. The masked text you share is pseudonymized, not anonymous, because this mapping can reverse it.",
+          )}
         </p>
         <label className="block text-sm font-medium text-slate-300" htmlFor="restore-input">
-          Text with placeholders
+          {t("Text with placeholders")}
         </label>
         <textarea
           id="restore-input"
@@ -49,10 +54,14 @@ export function RestorePanel({ mapping }: { readonly mapping: readonly MappingEn
         {reply !== "" && (
           <div className="space-y-2" data-testid="restore-result">
             <p className="text-xs leading-5 text-slate-400" role="status">
-              {result.restored.toLocaleString("en-US")}{" "}
-              {result.restored === 1 ? "placeholder" : "placeholders"} restored.
+              {result.restored.toLocaleString(locale())}{" "}
+              {result.restored === 1 ? t("placeholder") : t("placeholders")}
+              {t(" restored.")}
               {result.unknown.length > 0 && (
-                <> Not in this mapping, left as they are: {result.unknown.join(", ")}.</>
+                <>
+                  {t(" Not in this mapping, left as they are: ")}
+                  {result.unknown.join(", ")}.
+                </>
               )}
             </p>
             <pre
@@ -68,7 +77,7 @@ export function RestorePanel({ mapping }: { readonly mapping: readonly MappingEn
                 copy(result.text);
               }}
             >
-              {copied ? "Copied" : "Copy restored text"}
+              {copied ? t("Copied") : t("Copy restored text")}
             </button>
           </div>
         )}
@@ -80,11 +89,12 @@ export function RestorePanel({ mapping }: { readonly mapping: readonly MappingEn
               saveText("pii-lens-mapping.json", mappingFile(mapping), "application/json");
             }}
           >
-            Download mapping (contains the original values)
+            {t("Download mapping (contains the original values)")}
           </button>
           <p className="mt-2">
-            Without this file, the placeholders cannot be restored after you close the page. Keep it
-            as safe as the original document.
+            {t(
+              "Without this file, the placeholders cannot be restored after you close the page. Keep it as safe as the original document.",
+            )}
           </p>
         </div>
       </div>

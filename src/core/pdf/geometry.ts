@@ -1,4 +1,5 @@
 import { buildOcrText } from "../ocr/text";
+import { matchGlyphs, type DrawnPage, type GlyphExtents } from "./glyphs";
 import type { FontMetrics } from "./metrics";
 import type { OcrWord, PlacedWord } from "../ocr/types";
 import {
@@ -54,6 +55,10 @@ export interface TextRun {
    * end (so `str.length + 1` values). Learned from the document's own fonts, see `learnWidths`.
    */
   readonly fractions?: readonly number[];
+  /** Where each character really is, when the drawn glyphs could be matched (see glyphs.ts). */
+  readonly glyphs?: GlyphExtents;
+  /** Horizontal shift per unit of height of slanted text (synthetic italics). */
+  readonly slant?: number;
   /** A form field or annotation: (x, y) is the bottom left corner of an upright area. */
   readonly whole?: true;
 }
@@ -77,16 +82,13 @@ export interface PageText {
 export interface OcrPageRef {
   readonly page: number;
   readonly words: readonly PlacedWord[];
-  /** Pixels per PDF point of the image that was read. */
-  readonly scale: number;
-  /** Page height in PDF points. */
-  readonly height: number;
+  /** Maps PDF user space to the pixels of the image that was read (rotation and crop included). */
+  readonly transform: readonly number[];
 }
 
 export interface OcrInput {
   readonly words: readonly OcrWord[];
-  readonly scale: number;
-  readonly height: number;
+  readonly transform: readonly number[];
 }
 
 const PAGE_SEPARATOR = "\n\n";
@@ -103,6 +105,7 @@ export function buildDocumentText(
   pages: readonly (readonly RawItem[])[],
   ocr: ReadonlyMap<number, OcrInput> = new Map(),
   metrics: FontMetrics = new Map(),
+  drawn: readonly (DrawnPage | undefined)[] = [],
 ): PageText {
   const ocrPages: OcrPageRef[] = [];
   const runs: TextRun[] = [];
@@ -111,13 +114,8 @@ export function buildDocumentText(
   let text = "";
   pages.forEach((items, page) => {
     if (page > 0) text += PAGE_SEPARATOR;
-    const read = ocr.get(page);
-    if (read) {
-      const built = buildOcrText(read.words, text.length);
-      text += built.text;
-      ocrPages.push({ page, words: built.words, scale: read.scale, height: read.height });
-      return;
-    }
+    const firstRun = runs.length;
+    const pageStart = text.length;
     let prev: TextRun | null = null;
     let prevEol = false;
     for (const item of items) {
@@ -125,7 +123,7 @@ export function buildDocumentText(
         if (item.hasEOL) prevEol = true;
         continue;
       }
-      const [a = 1, b = 0, , , e = 0, f = 0] = item.transform;
+      const [a = 1, b = 0, c = 0, d = 0, e = 0, f = 0] = item.transform;
       const size = Math.hypot(a, b) || item.height || 10;
       const height = item.height > 0 ? item.height : size;
       const run: Omit<TextRun, "start" | "end"> = {
@@ -139,6 +137,9 @@ export function buildDocumentText(
         height,
         ...(item.whole ? { whole: true as const, dx: 1, dy: 0 } : {}),
       };
+      const rise = Math.abs(a * d - b * c) / size;
+      const slant = rise > 0 ? (a * c + b * d) / size / rise : 0;
+      const slanted = !item.whole && Math.abs(slant) > 0.01 && Math.abs(slant) < 2;
       if (item.whole) {
         // Fields and annotations are separate from the page text around them (a blank line, so
         // that no rule reads two of them as one value).
@@ -156,15 +157,70 @@ export function buildDocumentText(
       if (item.str.trim() === "" && prev && spaced(prev.str)) text += " ";
       const start = text.length;
       text += item.str;
-      const full: TextRun = { ...run, start, end: text.length };
+      const full: TextRun = {
+        ...run,
+        ...(slanted ? { slant } : {}),
+        start,
+        end: text.length,
+      };
       runs.push(full);
       fonts.push(item.fontName ?? "");
       families.set(item.fontName ?? "", familyOf(item.fontFamily));
       prev = full;
       prevEol = item.hasEOL;
     }
+    // What OCR read: the whole page for a scan, or the pictures of a page that also has text.
+    const read = ocr.get(page);
+    if (read) {
+      const own = runs.slice(firstRun);
+      const words = own.length > 0 ? withoutKnownText(read, own) : read.words;
+      if (words.length > 0 && text.length > pageStart) text += "\n\n";
+      const built = buildOcrText(words, text.length);
+      text += built.text;
+      if (built.words.length > 0)
+        ocrPages.push({ page, words: built.words, transform: read.transform });
+    }
   });
-  return { text, runs: withLearnedFractions(runs, fonts, families, metrics), ocrPages };
+  return {
+    text,
+    runs: withGlyphs(withLearnedFractions(runs, fonts, families, metrics), drawn),
+    ocrPages,
+  };
+}
+
+/** OCR words that are not already in the text layer (a word drawn over a picture is in both). */
+function withoutKnownText(read: OcrInput, runs: readonly TextRun[]): readonly OcrWord[] {
+  const known = runs
+    .filter((r) => r.str.trim() !== "")
+    .flatMap((r) => rectsForRanges([r], [r]))
+    .map((r) => toCanvasRect(r, read.transform));
+  return read.words.filter((w) => {
+    const x = (w.box[0] + w.box[2]) / 2;
+    const y = (w.box[1] + w.box[3]) / 2;
+    return !known.some((k) => x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h);
+  });
+}
+
+/** Adds the exact position of every character to the runs whose glyphs are known. */
+function withGlyphs(
+  runs: readonly TextRun[],
+  drawn: readonly (DrawnPage | undefined)[],
+): TextRun[] {
+  const out = [...runs];
+  drawn.forEach((d, page) => {
+    if (!d || d.units.length === 0) return;
+    const at = runs.flatMap((r, i) => (r.page === page && r.whole !== true ? [i] : []));
+    const matched = matchGlyphs(
+      d,
+      at.flatMap((i) => runs[i] ?? []),
+    );
+    at.forEach((i, k) => {
+      const run = runs[i];
+      const glyphs = matched[k];
+      if (run && glyphs) out[i] = { ...run, glyphs };
+    });
+  });
+  return out;
 }
 
 /** Cumulative start offsets (as fractions of the run width) for each UTF-16 index, plus the end. */
@@ -201,15 +257,54 @@ export function expandToWord(str: string, from: number, to: number): [number, nu
 }
 
 /**
+ * Where a range of one run starts and ends along its baseline, margin included.
+ *
+ * With exact glyph positions the margin only has to hold the ink that sticks out of a glyph's
+ * advance width (an italic f, a serif), so it takes most of the empty space next to the value
+ * and stops before the next word. Without them positions are an estimate, and the margin is a
+ * full average character.
+ */
+export function extentOf(run: TextRun, from: number, to: number): [number, number] {
+  const loose = Math.max(run.width / run.str.length, 2);
+  const g = run.glyphs;
+  if (!g) {
+    const frac = run.fractions ?? cumulativeFractions(run.str);
+    return [(frac[from] ?? 0) * run.width - loose, (frac[to] ?? 1) * run.width + loose];
+  }
+  const start = g.starts[from] ?? 0;
+  const end = g.ends[to - 1] ?? run.width;
+  let left = from - 1;
+  while (left >= 0 && /\s/.test(run.str[left] ?? "")) left--;
+  let right = to;
+  while (right < run.str.length && /\s/.test(run.str[right] ?? "")) right++;
+  const gapBefore = left >= 0 ? start - (g.ends[left] ?? start) : start - firstInk(run) + g.before;
+  const gapAfter =
+    right < run.str.length ? (g.starts[right] ?? end) - end : lastInk(run) - end + g.after;
+  const margin = (gap: number): number =>
+    Math.max(INK_OVERHANG * run.height, Math.min(loose, GAP_SHARE * gap));
+  return [start - margin(gapBefore), end + margin(gapAfter)];
+}
+
+/** Ink outside the advance width that is always covered, in ems. */
+export const INK_OVERHANG = 0.12;
+/** Share of the empty space next to a value that its box takes. */
+const GAP_SHARE = 0.75;
+
+function firstInk(run: TextRun): number {
+  const i = run.str.search(/\S/);
+  return run.glyphs?.starts[Math.max(0, i)] ?? 0;
+}
+function lastInk(run: TextRun): number {
+  return run.glyphs?.ends[Math.max(0, run.str.trimEnd().length - 1)] ?? run.width;
+}
+
+/**
  * Rectangles covering the given text ranges, built to over-cover.
  *
- * A PDF text item gives the start, direction and total width of a string, not
- * the position of each character, so positions inside it are estimated (with
- * real glyph proportions, see above). To keep a half visible character from
- * ever surviving, each range is widened to whole words within its run and each
- * box gets a full average character of padding on both ends. The output is
- * therefore sometimes a little too black, never knowingly too clear. The app
- * also shows the result so a person can check it.
+ * To keep a half visible character from ever surviving, each range is widened to whole words
+ * within its run and gets a margin on both ends (see `extentOf`). The output is therefore
+ * sometimes a little too black, never knowingly too clear. The app also shows the result so a
+ * person can check it.
  */
 export function rectsForRanges(
   runs: readonly TextRun[],
@@ -229,20 +324,18 @@ export function rectsForRanges(
         });
         continue;
       }
-      const len = run.str.length;
       const [from, to] = expandToWord(
         run.str,
         Math.max(range.start, run.start) - run.start,
         Math.min(range.end, run.end) - run.start,
       );
-      const frac = run.fractions ?? cumulativeFractions(run.str);
-      const avg = run.width / len;
-      const pad = Math.max(avg, 2);
-      const t0 = (frac[from] ?? 0) * run.width - pad;
-      const t1 = (frac[to] ?? 1) * run.width + pad;
       // Perpendicular ("up") direction is (-dy, dx).
       const below = 0.3 * run.height + 1;
       const above = 1.0 * run.height + 1;
+      const slant = run.slant ?? 0;
+      const [near, far] = extentOf(run, from, to);
+      const t0 = near + Math.min(0, slant * above, -slant * below);
+      const t1 = far + Math.max(0, slant * above, -slant * below);
       const corners = [
         [t0, -below],
         [t1, -below],
@@ -262,6 +355,33 @@ export function rectsForRanges(
     }
   }
   return rects;
+}
+
+/** Inverse of `toCanvasRect`: a box in canvas pixels back to PDF user space. */
+export function fromCanvasRect(
+  page: number,
+  box: { x: number; y: number; w: number; h: number },
+  m: readonly number[],
+): Rect {
+  const [a = 1, b = 0, c = 0, d = 1, e = 0, f = 0] = m;
+  const det = a * d - b * c || 1;
+  const toPdf = (px: number, py: number): { x: number; y: number } => ({
+    x: (d * (px - e) - c * (py - f)) / det,
+    y: (-b * (px - e) + a * (py - f)) / det,
+  });
+  const p = [
+    toPdf(box.x, box.y),
+    toPdf(box.x + box.w, box.y),
+    toPdf(box.x + box.w, box.y + box.h),
+    toPdf(box.x, box.y + box.h),
+  ];
+  return {
+    page,
+    x0: Math.min(...p.map((q) => q.x)),
+    y0: Math.min(...p.map((q) => q.y)),
+    x1: Math.max(...p.map((q) => q.x)),
+    y1: Math.max(...p.map((q) => q.y)),
+  };
 }
 
 /** Bounding box, in canvas pixels, of a PDF-space rectangle under a viewport transform. */

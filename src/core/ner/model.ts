@@ -1,11 +1,22 @@
 import type { EntityType } from "../types";
 
+/** A model fetched from Hugging Face: an exact commit and the SHA-256 of every file it needs. */
+export interface PinnedModel {
+  readonly repo: string;
+  readonly revision: string;
+  readonly files: Readonly<Record<string, string>>;
+  readonly totalBytes: number;
+  /** Name of the browser cache that holds it. */
+  readonly cacheName: string;
+}
+
 /**
  * The NER model this build can load. Everything here is pinned so a run can
  * be reproduced and audited: an exact commit of the Hugging Face repository and
  * the SHA-256 of the weights file. See docs/decisions/0005-ner-model.md.
  */
 export const NER_MODEL = {
+  cacheName: "pii-lens-model-v1",
   repo: "Xenova/distilbert-base-multilingual-cased-ner-hrl",
   /** Immutable commit of the repository. */
   revision: "c2a4dbf593c57f47004c5bc2d3770d311aee9c43",

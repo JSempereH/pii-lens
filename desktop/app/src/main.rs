@@ -171,7 +171,24 @@ fn decode_uri_component(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+/// Turns off the last optimizing stage ("OMG") of WebKitGTK's WebAssembly compiler.
+///
+/// With the optional browser model loaded, that stage started on one of ONNX Runtime's functions about
+/// 100 seconds later and took some 170 MB more every second, with the window idle, until the system
+/// killed the page at 8 GB (WebKitGTK 2.52.6, December 2026). Without it memory stays at 850 MB, the
+/// model loads and OCR runs in about half the time, and the model itself is about 20% slower. The
+/// native model does not use WebAssembly. A value set by the user is respected.
+#[cfg(target_os = "linux")]
+fn tame_webassembly_compiler() {
+    if std::env::var_os("JSC_useOMGJIT").is_none() {
+        // SAFETY: called first thing in main, before any other thread exists.
+        unsafe { std::env::set_var("JSC_useOMGJIT", "0") };
+    }
+}
+
 fn main() {
+    #[cfg(target_os = "linux")]
+    tame_webassembly_compiler();
     let ext = Arc::new(Extended {
         state: Mutex::new(ModelState::Loading),
         model: Mutex::new(None),

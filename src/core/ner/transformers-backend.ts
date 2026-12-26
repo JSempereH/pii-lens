@@ -1,10 +1,13 @@
 import {
+  AutoModel,
   AutoModelForTokenClassification,
   AutoTokenizer,
   Tensor,
   type ProgressInfo,
 } from "@huggingface/transformers";
 import type { NerBackend } from "./engine";
+import { WEB_EXTENDED_MODEL } from "./extended";
+import type { GlinerBackend } from "./gliner";
 import { NER_MODEL } from "./model";
 
 /**
@@ -68,6 +71,55 @@ export async function loadTransformersBackend(options: BackendOptions = {}): Pro
       const input_ids = new Tensor("int64", BigInt64Array.from(ids, BigInt), [1, n]);
       const attention_mask = new Tensor("int64", new BigInt64Array(n).fill(1n), [1, n]);
       const out = (await model({ input_ids, attention_mask })) as { logits: Tensor };
+      return out.logits.data as Float32Array;
+    },
+  };
+}
+
+const longs = (values: readonly number[], dims: number[]): Tensor =>
+  new Tensor("int64", BigInt64Array.from(values, BigInt), dims);
+
+/** The larger model (GLiNER). transformers.js has no class for it, so its raw inputs are built here. */
+export async function loadGlinerBackend(
+  onProgress?: (progress: LoadProgress) => void,
+  device: "wasm" | "cpu" = "wasm",
+): Promise<GlinerBackend> {
+  const { repo, revision, weights } = WEB_EXTENDED_MODEL;
+  const progress_callback = (info: ProgressInfo): void => {
+    if (info.status === "progress_total") onProgress?.({ loaded: info.loaded, total: info.total });
+  };
+  const tokenizer = await AutoTokenizer.from_pretrained(repo, { revision });
+  const model = await AutoModel.from_pretrained(repo, {
+    revision,
+    progress_callback,
+    model_file_name: weights,
+    // The file is already quantized: "fp32" only means that no suffix is added to its name.
+    dtype: "fp32",
+    use_external_data_format: true,
+    device,
+  });
+  const special = (token: string): number => {
+    const [id, ...more] = tokenizer.encode(token, { add_special_tokens: false });
+    if (id === undefined || more.length > 0) throw new Error(`Tokenizer lacks ${token}`);
+    return id;
+  };
+  special("<<ENT>>");
+  special("<<SEP>>");
+  return {
+    clsId: special("[CLS]"),
+    sepId: special("[SEP]"),
+    encodeWord: (word) => tokenizer.encode(word, { add_special_tokens: false }),
+    infer: async ({ inputIds, wordsMask, words, spanIdx, spanMask }) => {
+      const n = inputIds.length;
+      const spans = spanMask.length;
+      const out = (await model({
+        input_ids: longs(inputIds, [1, n]),
+        attention_mask: new Tensor("int64", new BigInt64Array(n).fill(1n), [1, n]),
+        words_mask: longs(wordsMask, [1, n]),
+        text_lengths: longs([words], [1, 1]),
+        span_idx: longs(spanIdx, [1, spans, 2]),
+        span_mask: new Tensor("bool", Uint8Array.from(spanMask, Number), [1, spans]),
+      })) as { logits: Tensor };
       return out.logits.data as Float32Array;
     },
   };

@@ -1,3 +1,4 @@
+import { getLang, translate } from "../i18n";
 import { isDesktop, saveWithDialog } from "../core/desktop";
 
 /**
@@ -7,7 +8,13 @@ import { isDesktop, saveWithDialog } from "../core/desktop";
 export function saveFile(filename: string, content: BlobPart, type: string): void {
   if (isDesktop()) {
     saveWithDialog(filename, content).catch((e: unknown) => {
-      window.alert(`The file could not be saved: ${e instanceof Error ? e.message : String(e)}`);
+      window.alert(
+        translate(
+          getLang(),
+          "The file could not be saved: {0}",
+          e instanceof Error ? e.message : String(e),
+        ),
+      );
     });
     return;
   }

@@ -156,3 +156,41 @@ describe("hasAllFiles", () => {
     expect(await hasAllFiles(store)).toBe(true);
   });
 });
+
+describe("files too large for one cache entry", () => {
+  const bytes = new TextEncoder().encode("0123456789");
+  const setup = async () => {
+    const model = {
+      ...NER_MODEL,
+      files: { "big.bin": await sha256Hex(bytes) },
+    };
+    const store = new FakeStore();
+    return { model, store, cache: new VerifiedModelCache(store, model, 5, 4) };
+  };
+
+  it("are stored in parts and read back whole", async () => {
+    const { model, store, cache } = await setup();
+    await cache.put(url("big.bin"), new Response(bytes));
+    expect(cache.failure).toBeNull();
+    expect(store.map.size).toBe(4);
+    expect(await hasAllFiles(store, model)).toBe(true);
+    const back = await cache.match(url("big.bin"));
+    expect(back?.headers.get("content-length")).toBe("10");
+    expect(await back?.text()).toBe("0123456789");
+  });
+
+  it("are not taken for stored when writing stopped halfway", async () => {
+    const { model, store, cache } = await setup();
+    await cache.put(url("big.bin"), new Response(bytes));
+    store.map.delete(url("big.bin"));
+    expect(await hasAllFiles(store, model)).toBe(false);
+    expect(await cache.match(url("big.bin"))).toBeUndefined();
+  });
+
+  it("are refused whole when the hash differs", async () => {
+    const { store, cache } = await setup();
+    await cache.put(url("big.bin"), new Response("012345678X"));
+    expect(cache.failure).toBeInstanceOf(IntegrityError);
+    expect(store.map.size).toBe(0);
+  });
+});

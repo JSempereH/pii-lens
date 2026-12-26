@@ -297,3 +297,51 @@ python -I eval/comparison/score_desktop.py score eval/out/desktop
 
 This measures text analysis. PDFs go through the same detectors, with layout-aware rules; the
 desktop app's PDF path is checked by `desktop/e2e/pdf.e2e.ts` (see `desktop/README.md`).
+
+## Repeated mentions, measured (December 2026)
+
+Both apps mask the other mentions of a value found once (`src/core/repeats.ts`). The earlier tables were
+made without that step. Character recall and precision without and with it:
+
+| Set          | Browser app (documents)              | Desktop app (documents)              |
+| ------------ | ------------------------------------ | ------------------------------------ |
+| Nemotron-PII | 91.0 to 92.5, P 76.6 to 76.7 (1,000) | 99.7 to 99.7, P 60.7 to 60.3 (150)   |
+| Gretel       | 86.8 to 86.8, P 81.6 to 81.5 (1,000) | 99.3 to 99.3, P 71.2 to 71.2 (150)   |
+| MultiGraSCCo | 84.9 to 85.0, P 80.1 to 79.9 (189)   | 95.9 to 95.9, P 61.8 to 61.4 (50)    |
+| Own holdout  | 97.6 to 97.6, P 98.1 to 98.1 (1,500) | 100.0 to 100.0, P 98.1 to 98.1 (150) |
+
+It never costs more than 0.4 points of precision, so it stays on. In the desktop app the larger model has
+already found those mentions and the step adds nothing measurable.
+Results: `eval/results/repeats.json`, script `score_repeats.py`.
+
+## Spanish administrative and court documents (December 2026)
+
+`eval/src/pii_eval/spanish.py` writes 400 synthetic judgments, decrees, payslips and minutes, with laws,
+articles and amounts that must stay. **Same author as the rules, only eight templates, and the rules for
+streets, titled names and sentence numbers were written after a first run showed those gaps**: the numbers
+show what is covered, they are not independent evidence. We know of no independent Spanish set of this kind.
+
+| System                                                          | Documents | Char recall | Char precision |
+| --------------------------------------------------------------- | --------- | ----------- | -------------- |
+| Browser app, without the Spanish rules                          | 400       | 72.2        | 93.6           |
+| Browser app, before the organization rules                      | 400       | 90.9        | 94.9           |
+| Browser app, before giving back form labels                     | 400       | 97.2        | 95.1           |
+| **Browser app**                                                 | 400       | 97.2        | 96.0           |
+| Browser app, model off, before the organization rules           | 400       | 53.9        | 97.9           |
+| Browser app, model off                                          | 400       | 68.9        | 96.4           |
+| **Browser app with the larger model**                           | 150       | 99.9        | 94.6           |
+| Desktop app, before the organization rules (not measured again) | 150       | 97.7        | 94.5           |
+
+Every identifier, street, e-mail, phone and date is fully covered in all of them. What is left in the browser app
+is 10% of names, mostly in capitals with no title before them. **The organization rules were also written after seeing
+that these documents' companies and courts were missed**, so the gain on other texts will be smaller: on our own
+holdout it is 0.2 points. They had 4 hits outside an annotated value in about 2,700 documents of the other four sets
+and changed precision by at most 0.1 points.
+**Form labels** (`src/core/ner/form-labels.ts`): the model layer no longer covers a known label in front of a colon
+("Domicilio:", "NIF:"). With and without that step, not one character of an annotated value was uncovered in these 400
+documents, 700 of our own test set, 500 each of Nemotron-PII and Gretel, and the 189 of MultiGraSCCo; precision rose by
+0.9 points here and by at most 0.1 in the others. The rows of the larger model and of the desktop app were not
+measured again as a whole; on 40 documents the larger model kept its recall and gained 0.7 points of precision.
+The larger model's rows come from `eval/harness/gliner.eval.ts` and then `desktop.eval.ts`.
+On the four sets above the earlier Spanish rules changed recall by 0 to 0.1 points and precision by none; not one of
+their hits fell outside an annotated value. Results: `eval/results/spanish.json`, script `score_spanish.py`.

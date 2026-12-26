@@ -1,7 +1,7 @@
 # 0015 Desktop app with a larger model run natively
 
 Date: 2026-12-13
-Status: accepted. Linux first; tried on a virtual display, not yet on a real desktop (see Consequences).
+Status: accepted, amended by [0018](0018-larger-model-in-the-browser.md). Linux first; tried on a virtual display, not yet on a real desktop (see Consequences).
 
 ## Context
 
@@ -75,10 +75,14 @@ A desktop app built with **Tauri 2** (the author's choice over Electron), for Li
   app's real pipeline (Rust engine, `ExtendedDetector`, `mergeSpans`) on the same 500 documents gives
   the character recall and precision of the earlier emulation exactly.
 - **Not yet tried:** a real desktop session (window manager, GPU, themes), the GTK file chooser for
-  opening files (the test sets the file input directly) and drag and drop, DistilBERT inside WebKitGTK
-  (the browser end-to-end tests run in Chromium), scanned PDFs (OCR) in the window. Mouse clicks sent
+  opening files (the test sets the file input directly) and drag and drop. Mouse clicks sent
   by xdotool did not trigger the app's buttons on the virtual display, while keyboard activation and
   WebDriver clicks did; this looks like a test tool quirk and should be checked by hand.
+- **Tried since** (December 2026, same test file): a scan with a digital stamp read by OCR, a Word document,
+  and DistilBERT inside WebKitGTK. The last one found a serious fault: about 100 seconds after loading the
+  model, WebKit's optimizing WebAssembly compiler took memory without limit until the system killed the
+  page at 8 GB. `main.rs` now turns that compiler stage off (`JSC_useOMGJIT=0`). Memory stays at about
+  850 MB and the model loads in 9 instead of 21 seconds; each analysis takes about 20% longer.
 - More findings to review: the precision cost above is the honest size of it. Known false positives
   from a spot check: "committee" as an organization, "El paciente" as a person, and a title kept inside a name
   ("doctora Elena Ruiz Ortega"), which covers more than needed.

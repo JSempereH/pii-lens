@@ -27,7 +27,8 @@ export interface RiskReason {
     | "rescan-hit"
     | "not-checked-names"
     | "casing"
-    | "substitutes";
+    | "substitutes"
+    | "aepd";
   readonly severity: "high" | "medium" | "info";
   readonly message: string;
 }
@@ -183,6 +184,14 @@ export function assessRisk(input: RiskInput): RiskReport {
       severity: "info",
       message:
         "Substitutes keep the text readable but are pseudonymization, not anonymization: what remains can still identify people.",
+    });
+  }
+  if (input.config.ID_NUMBER.kind === "aepd" && input.spans.some((s) => s.type === "ID_NUMBER")) {
+    reasons.push({
+      code: "aepd",
+      severity: "info",
+      message:
+        "Identity documents keep four digits, as the AEPD recommends for publications that name people. Together with the name they still identify someone.",
     });
   }
   if (input.modelOn && input.casing && input.casing !== "cased") {

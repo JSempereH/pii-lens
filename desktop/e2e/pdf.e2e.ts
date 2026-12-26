@@ -5,14 +5,18 @@ import { join, resolve } from "node:path";
 import sharp from "sharp";
 import { createWorker, type Worker } from "tesseract.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { strFromU8, unzipSync, strToU8, zipSync } from "fflate";
+import { SCAN_FIXTURES, scanPdf } from "../../e2e/pdf-visual/fixtures";
+import { buildDocx, FIXTURE_SECRETS } from "../../src/core/docx/fixture";
 import { buildTextPdf } from "../../src/core/pdf/fixture";
 
 /**
- * The desktop app, end to end, on synthetic PDFs: the real window (WebKitGTK), the real native
+ * The desktop app, end to end, on synthetic documents: the real window (WebKitGTK), the real native
  * model, the real export. The redacted file is then read back by OCR, because the app's own check
  * only proves that the output has no text layer, not that the black boxes cover the right places.
  *
  *   PII_LENS_DESKTOP_E2E=1        run at all (skipped otherwise)
+ *   PII_LENS_E2E_MODEL=live       also test the optional browser model (downloads 138 MB)
  *   PII_LENS_WEBDRIVER            tauri-driver's address (default http://127.0.0.1:4444)
  *   PII_LENS_DESKTOP_BIN          the app binary (default desktop/target/release/pii-lens-desktop)
  *   PII_LENS_XDOTOOL              xdotool, to fill in the save dialog (default: xdotool on the PATH)
@@ -114,9 +118,25 @@ async function setExtended(on: boolean): Promise<void> {
   );
 }
 
+/**
+ * Starts from a clean page. A small model stored by an earlier run turns itself on some seconds later, and
+ * the app then analyses again and withdraws what was accepted, so that has to be over first.
+ */
+async function reload(): Promise<void> {
+  await wd("POST", s("/url"), { url: (await wd("GET", s("/url"))) as string });
+  await until("the stored model, if any, to load", async () =>
+    exec(
+      `return caches.has("pii-lens-model-v1").then((stored) => {
+         const panel = document.querySelector('[data-testid="model-panel"]');
+         return panel !== null && (!stored || /Turn off|Try again/.test(panel.textContent));
+       })`,
+    ),
+  );
+}
+
 /** Opens a PDF through the file input, as a user picking it would. */
 async function open(path: string, name: string): Promise<void> {
-  await wd("POST", s("/url"), { url: (await wd("GET", s("/url"))) as string });
+  await reload();
   const input = (await until("file input", async () =>
     wd("POST", s("/element"), { using: "css selector", value: 'input[aria-label="Open a file"]' }),
   )) as El;
@@ -126,12 +146,18 @@ async function open(path: string, name: string): Promise<void> {
   let previous = "";
   let stable = 0;
   await until("analysis settled", async () => {
-    const boxes = JSON.stringify(await boxTypes());
+    const boxes = JSON.stringify(await findingTypes());
     stable = boxes === previous && boxes !== "[]" ? stable + 1 : 0;
     previous = boxes;
     return stable >= 8;
   });
 }
+
+/** Highlights in the text view, which every kind of document has. */
+const findingTypes = () =>
+  exec(
+    `return [...document.querySelectorAll('[data-testid="highlight"]')].map((b) => b.dataset.type)`,
+  ) as Promise<string[]>;
 
 const boxTypes = () =>
   exec(
@@ -144,12 +170,17 @@ const boxTypes = () =>
  * are exactly what the app wrote to disk.
  */
 async function redactAndSave(name: string): Promise<Buffer> {
-  await click(await button(/redact as \.pdf/));
+  await click(await button(new RegExp(`redact as \\.${name.split(".").pop() ?? ""}`)));
   await until("verified redaction", async () =>
     ((await text("redaction-result")) ?? "").includes("Verified"),
   );
-  const target = join(dir, `saved-${String(Date.now())}-${name}`);
   await click(await button(new RegExp(`download ${name.replace(".", "\\.")}`)));
+  return saveAs(name);
+}
+
+/** Answers the system's save dialog, which is open or about to be, and reads the file back. */
+async function saveAs(name: string): Promise<Buffer> {
+  const target = join(dir, `saved-${String(Date.now())}-${name}`);
   // Without a window manager the dialog does not take the keyboard focus by itself: give it.
   const xdo = (...args: string[]) => execFileSync(XDOTOOL, args, { encoding: "utf8" }).trim();
   const dialog = await until(
@@ -306,7 +337,10 @@ describe.skipIf(!run)("desktop app on PDFs", () => {
     console.log("boxes without extended:", without.join(", "));
     console.log("boxes with extended:   ", withExt.join(", "));
     expect(withExt).toEqual(expect.arrayContaining(["PERSON", "ADDRESS", "EMAIL", "IBAN"]));
-    expect(withExt.length).toBeGreaterThan(without.length);
+    // The rules find the rest by themselves; the name in lowercase needs a model. The small one may be
+    // stored in this profile by an earlier run, and then it can find it too.
+    const small = (await exec('return caches.has("pii-lens-model-v1")')) === true;
+    if (!small) expect(without).not.toContain("PERSON");
 
     const pdf = await redactAndSave("clinic.redacted.pdf");
     const raw = pdf.toString("latin1");
@@ -320,6 +354,185 @@ describe.skipIf(!run)("desktop app on PDFs", () => {
     for (const word of KEPT) expect(seen, `"${word}" should stay readable`).toContain(word);
     for (const word of HIDDEN) expect(seen, `"${word}" must not be readable`).not.toContain(word);
   });
+
+  it("counts the candidates, and leaves a value visible when the reviewer says so", async () => {
+    const path = join(dir, "review.pdf");
+    writeFileSync(path, buildTextPdf(CLINIC));
+    await setExtended(true);
+    await open(path, "review.pdf");
+    const figure = async (name: string) => Number(await text(`metric-${name}`));
+    const terms = await figure("terms");
+    expect(terms).toBeGreaterThanOrEqual(4);
+    expect(await figure("pending")).toBe(terms);
+
+    // "Show" selects the box of the value on the page.
+    await click(await button(/^show$/));
+    await until("a selected box", async () =>
+      exec(
+        `return document.querySelector('[data-testid="pdf-box"][data-selected="true"]') !== null`,
+      ),
+    );
+    const leave = (await until("the button for the email", async () =>
+      wd("POST", s("/element"), {
+        using: "css selector",
+        value: 'button[aria-label="Leave maria.example@example.org visible"]',
+      }),
+    )) as El;
+    await click(leave);
+    await until("the decision to count", async () => (await figure("visible")) === 1);
+    expect(await figure("pending")).toBe(terms - 1);
+    if (process.env.PII_LENS_SCREENSHOT) {
+      const png = (await wd("GET", s("/screenshot"))) as string;
+      writeFileSync(process.env.PII_LENS_SCREENSHOT, Buffer.from(png, "base64"));
+    }
+
+    const [page] = jpegs(await redactAndSave("review.redacted.pdf"));
+    if (!page) throw new Error("no rebuilt page");
+    const seen = await read(page);
+    expect(seen).toContain("example.org");
+    for (const word of ["sanchez", "28013", "es91"])
+      expect(seen, `"${word}" must not be readable`).not.toContain(word);
+  });
+
+  it("reads a scan with a digital stamp by OCR and covers what is in the picture", async () => {
+    const fx = SCAN_FIXTURES.find((f) => f.name === "scan-stamped");
+    if (!fx) throw new Error("fixture missing");
+    const rows = fx.lines.map((l, i) => {
+      const line = l.map((x) => (typeof x === "string" ? x : x.secret)).join("");
+      return `<text x="110" y="${String(180 + i * 70)}" font-family="sans-serif" font-size="30">${line}</text>`;
+    });
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1224" height="1584"><rect width="100%" height="100%" fill="white"/>${rows.join("")}</svg>`;
+    const path = join(dir, "stamped.pdf");
+    writeFileSync(
+      path,
+      scanPdf(fx, await sharp(Buffer.from(svg)).jpeg({ quality: 95 }).toBuffer()),
+    );
+    await setExtended(true);
+    await open(path, "stamped.pdf");
+    expect(await text("document-panel")).toContain("read with OCR");
+    expect(await boxTypes()).toEqual(expect.arrayContaining(["EMAIL", "IBAN", "ID_NUMBER"]));
+
+    const [page] = jpegs(await redactAndSave("stamped.redacted.pdf"));
+    if (!page) throw new Error("no rebuilt page");
+    const seen = await read(page);
+    for (const word of ["invoice", "friday"]) expect(seen).toContain(word);
+    for (const word of ["maria", "es91", "1332", "345 678", "12345678z"])
+      expect(seen, `"${word}" must not be readable`).not.toContain(word);
+  });
+
+  it("redacts a Word document and leaves none of its values in the file", async () => {
+    const path = join(dir, "letter.docx");
+    writeFileSync(path, buildDocx());
+    await setExtended(true);
+    await open(path, "letter.docx");
+    const files = unzipSync(new Uint8Array(await redactAndSave("letter.redacted.docx")));
+    const all = Object.values(files)
+      .map((b) => strFromU8(b))
+      .join("\n");
+    for (const secret of Object.values(FIXTURE_SECRETS)) expect(all).not.toContain(secret);
+  });
+
+  it("redacts a batch from files and a ZIP into one ZIP, with nothing original in its records", async () => {
+    const secrets = [
+      "maria.example@example.org",
+      "12345678Z",
+      "ES91 2100 0418 4502 0005 1332",
+      "Talleres Meseta, S.L.",
+      "Ayuntamiento de Lugo",
+    ];
+    const [mail = "", dni = "", iban = "", company = "", council = ""] = secrets;
+    const note = join(dir, "nota 12345678Z.txt");
+    writeFileSync(note, `Escriba a ${mail}. DNI ${dni}. Firma ${company} ante el ${council}.`);
+    const letter = join(dir, "carta.docx");
+    writeFileSync(letter, buildDocx());
+    const bundle = join(dir, "expedientes.zip");
+    writeFileSync(
+      bundle,
+      zipSync({ "2024/aviso.txt": strToU8(`Cuenta ${iban}.`), "2024/datos.xlsx": strToU8("x") }),
+    );
+    await reload();
+    await setExtended(true);
+    await exec(`document.querySelector('[data-testid="batch-panel"]').open = true`);
+    const input = (await wd("POST", s("/element"), {
+      using: "css selector",
+      value: 'input[aria-label="Add files to the batch"]',
+    })) as El;
+    await wd("POST", s(`/element/${id(input)}/value`), { text: [note, letter, bundle].join("\n") });
+    await until(
+      "three documents analysed",
+      async () =>
+        ((await text("batch-totals")) ?? "").startsWith("3 documents") &&
+        (await exec(
+          `return [...document.querySelectorAll('[data-testid="batch-item"]')].every((i) => /candidates, /.test(i.textContent))`,
+        )),
+    );
+    expect(await text("batch-skipped")).toContain("datos.xlsx");
+    // Nothing goes out before somebody reviews it or accepts it.
+    expect(
+      await exec(
+        `return [...document.querySelectorAll("button")].find((b) => /into a ZIP/.test(b.textContent)).disabled`,
+      ),
+    ).toBe(true);
+    await click(await button(/^accept the 3 left/));
+    await click(await button(/into a ZIP/));
+    const zip = unzipSync(new Uint8Array(await saveAs("lote.zip")));
+    const names = Object.keys(zip).sort();
+    expect(names).toEqual([
+      "audit/aviso.redacted.txt.json",
+      "audit/carta.redacted.docx.json",
+      "audit/document-001.redacted.txt.json",
+      "certificate.html",
+      "documents/aviso.redacted.txt",
+      "documents/carta.redacted.docx",
+      "documents/document-001.redacted.txt",
+    ]);
+    const docx = unzipSync(zip["documents/carta.redacted.docx"] ?? new Uint8Array());
+    const all = [...Object.entries(zip), ...Object.entries(docx)]
+      .filter(([name]) => !name.endsWith(".docx"))
+      .map(([, bytes]) => strFromU8(bytes))
+      .join("\n");
+    for (const secret of [...secrets, ...Object.values(FIXTURE_SECRETS)])
+      expect(all).not.toContain(secret);
+  });
+
+  it.runIf(process.env.PII_LENS_E2E_MODEL === "live")(
+    "runs the optional browser model inside the window",
+    async () => {
+      await setExtended(false);
+      // Reload to close the document of the test before, and let the panel find out what is stored.
+      await reload();
+      await new Promise((r) => setTimeout(r, 3_000));
+      // A model kept from an earlier run turns itself on, and then there is no button to press.
+      const isOn = async () => /Turn off/i.test((await text("model-panel")) ?? "");
+      const isLoading = async () => !/turn on/i.test((await text("model-panel")) ?? "");
+      if (!(await isOn()) && !(await isLoading())) await click(await button(/turn on/));
+      await until("the model to load", isOn, 400_000);
+      // open() reloads the page, so the text goes in directly: the model stays loaded.
+      const area = (await wd("POST", s("/element"), {
+        using: "css selector",
+        value: "textarea",
+      })) as El;
+      await wd("POST", s(`/element/${id(area)}/value`), {
+        text: "Me llamo Carmen Ortega y trabajo en Madrid.",
+      });
+      await until("a name found without the extended model", async () =>
+        (await findingTypes()).includes("PERSON"),
+      );
+      // WebKit's WebAssembly compiler used to eat all the memory about 100 s after loading the model
+      // (main.rs, tame_webassembly_compiler), so give it the time to do so.
+      const megabytes = () =>
+        Math.max(
+          ...execFileSync("ps", ["-eo", "rss,comm"], { encoding: "utf8" })
+            .split("\n")
+            .filter((l) => l.includes("WebKitWeb"))
+            .map((l) => parseInt(l, 10) / 1024),
+        );
+      await new Promise((r) => setTimeout(r, 130_000));
+      expect(megabytes()).toBeLessThan(2_000);
+      await click(await button(/turn off/));
+    },
+    600_000,
+  );
 
   it("keeps a page without findings as an unchanged copy, without leaking the others", async () => {
     const path = join(dir, "report.pdf");

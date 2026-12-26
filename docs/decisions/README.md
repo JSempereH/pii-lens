@@ -36,3 +36,6 @@ Status: proposed | accepted | superseded by NNNN
 - [0013 A second model (tried, then removed)](0013-second-model.md)
 - [0014 PDF review view](0014-pdf-review-view.md)
 - [0015 Desktop app with a larger model run natively](0015-desktop-app.md)
+- [0016 Exact PDF positions, pictures, repeats and candidate review](0016-pdf-positions-pictures-and-candidate-review.md)
+- [0017 Profiles, batches, certificate and Spanish interface](0017-profiles-batches-certificate-spanish.md)
+- [0018 The larger model in the browser, organizations by rule, and a clearer warning](0018-larger-model-in-the-browser.md)

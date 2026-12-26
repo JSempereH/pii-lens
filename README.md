@@ -13,24 +13,30 @@ backend.
 
 ## What it does
 
-| Area            | What you get                                                                                                                                                                                                                                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Detection**   | Rules with checksum validators (email, URL, IP, IBAN, cards, Spanish and German IDs, phones, dates, postal codes) plus an optional multilingual language model for names, organizations, places                                                                                                               |
-| **Review**      | Highlighted original, findings with confidence, ignore or restore any value, mark what was missed, list terms to always mask                                                                                                                                                                                  |
-| **Masking**     | Typed tags (`[EMAIL_1]`, same value same number), black bars, asterisks that keep the last N characters, or coherent realistic substitutes                                                                                                                                                                    |
-| **PDF review**  | The PDF is shown page by page with every mask drawn over it. Click a box to see the text it hides, the tag it becomes and the rule or model behind it. Drag to move, drag the handles to resize, drag on empty space to add one, Delete to remove one. The hidden text is recomputed from the box as you drag |
-| **Documents**   | `.txt`, `.docx` (edited in place, metadata and tracked deletions removed, output verified), `.pdf` (rasterized with black boxes, output verified to have no text layer) and scans or photos (`.png`, `.jpg`, `.webp`) read with OCR                                                                           |
-| **Audit**       | A JSON report of every decision, with no original text, no hashes of values and no substitutes                                                                                                                                                                                                                |
-| **Risk**        | A re-identification checklist (not a probability), including a second scan of the masked text                                                                                                                                                                                                                 |
-| **Calibration** | Per-type model thresholds from conformal calibration, with the evidence for where the guarantee holds and where it cannot                                                                                                                                                                                     |
+| Area                   | What you get                                                                                                                                                                                                                                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Detection**          | Rules with checksum validators (email, URL, IP, IBAN, cards, Spanish and German IDs, Spanish court and administrative identifiers, phones, dates, postal codes) plus an optional multilingual language model for names, organizations, places                                                                 |
+| **Purpose**            | Profiles for publishing, sharing or using with an AI, including the AEPD's way of masking the DNI. Saved as a file                                                                                                                                                                                            |
+| **Batches and record** | Desktop app: several files or a ZIP at once. A certificate (HTML) of each export, without original values                                                                                                                                                                                                     |
+| **Languages**          | Interface in English and Spanish                                                                                                                                                                                                                                                                              |
+| **Review**             | Highlighted original, findings with confidence, ignore or restore any value, mark what was missed, list terms to always mask                                                                                                                                                                                  |
+| **Masking**            | Typed tags (`[EMAIL_1]`, same value same number), black bars, asterisks that keep the last N characters, or coherent realistic substitutes                                                                                                                                                                    |
+| **PDF review**         | The PDF is shown page by page with every mask drawn over it. Click a box to see the text it hides, the tag it becomes and the rule or model behind it. Drag to move, drag the handles to resize, drag on empty space to add one, Delete to remove one. The hidden text is recomputed from the box as you drag |
+| **Candidates**         | Desktop app: how many values may be personal data, how many are left to review, confirmed or left visible, by type. One click or key masks a value or leaves it visible everywhere, with search, filters, bulk actions and undo                                                                               |
+| **Documents**          | `.txt`, `.docx` (edited in place, metadata and tracked deletions removed, output verified), `.pdf` (rasterized with black boxes, output verified to have no text layer) and scans or photos (`.png`, `.jpg`, `.webp`) read with OCR                                                                           |
+| **Audit**              | A JSON report of every decision, with no original text, no hashes of values and no substitutes                                                                                                                                                                                                                |
+| **Risk**               | A re-identification checklist (not a probability), including a second scan of the masked text                                                                                                                                                                                                                 |
+| **Calibration**        | Per-type model thresholds from conformal calibration, with the evidence for where the guarantee holds and where it cannot                                                                                                                                                                                     |
 
 ## Privacy by design
 
 1. No network calls with your content. A strict CSP, a lint rule and tests enforce it
    ([decision 0002](docs/decisions/0002-network-policy.md)).
-2. The language model is **opt-in**. Turning it on downloads about 138 MB once from huggingface.co,
+2. The language models are **opt-in**. Turning one on downloads it once from huggingface.co (138 MB, or
+   411 MB for the larger and slower one),
    verifies every file against a pinned SHA-256, and runs in a Web Worker. Your text is never sent.
-3. Nothing is stored except the downloaded model files (and you can delete them in one click). Terms,
+3. Nothing is stored except the downloaded model files (and you can delete them in one click) and your
+   choice of language and detection switch. Terms,
    decisions and substitute seeds live in memory only.
 4. Your host and Hugging Face can see your IP address. They never see your text
    ([details](docs/limitations.md#privacy-of-the-tool-itself)).
@@ -94,15 +100,15 @@ npm run test:e2e   # Playwright against the production build
 First time running end-to-end tests: `npx playwright install chromium` (on Linux, also
 `sudo npx playwright install-deps chromium` for the system libraries).
 
-Visual PDF checks: `make pdf-visual` redacts 21 synthetic PDFs (hand-written layouts, a filled-in
-form, and Chromium prints) in the production build, renders original and output, and checks pixel by
+Visual PDF checks: `make pdf-visual` redacts 26 synthetic PDFs (hand-written layouts, a filled-in
+form, scans, and Chromium prints) in the production build, renders original and output, and checks pixel by
 pixel that no part of a value survives. It writes a gallery to `test-results/pdf-visual/index.html`
 (original, output, and what went wrong), with the input and output PDFs next to it.
 `PDF_VISUAL_DIR=/folder make pdf-visual` adds your own PDFs to the gallery, for a check by eye
 (they stay on your machine). A PDF there that draws its values in pure red (`#ff0000`) and has a
 `name.json` next to it with `{"secrets": ["value", ...]}` gets the same pixel checks.
 
-Model tests are skipped by default (the model is 138 MB). To run them:
+Model tests are skipped by default (the model is 138 MB, and 411 MB the larger one, `e2e/large-model.spec.ts`). To run them:
 
 ```bash
 PII_LENS_E2E_MODEL=live npx playwright test e2e/model.spec.ts        # real download
@@ -160,7 +166,8 @@ docs/            results, limitations, rule catalogue, third-party licenses
 
 The build is fully static and uses relative paths, so it works on GitHub Pages
 (see `.github/workflows/pages.yml`, manual trigger) and Cloudflare Pages. The build
-also emits a `_headers` file carrying the full CSP for hosts that support it.
+also emits a `_headers` file carrying the full CSP for hosts that support it, and the
+headers that let the larger model use several threads, which makes it almost twice as fast.
 
 ## License
 

@@ -1,3 +1,4 @@
+import { TYPE_LABEL } from "../core/certificate";
 import type { EntityType } from "../core/types";
 
 interface EntityMeta {
@@ -7,18 +8,18 @@ interface EntityMeta {
 }
 
 export const ENTITY_META: Readonly<Record<EntityType, EntityMeta>> = {
-  PERSON: { label: "Person", className: "hl-person" },
-  EMAIL: { label: "Email", className: "hl-email" },
-  PHONE: { label: "Phone", className: "hl-phone" },
-  ADDRESS: { label: "Address / place", className: "hl-address" },
-  ORG: { label: "Organization", className: "hl-org" },
-  DATE: { label: "Date", className: "hl-date" },
-  ID_NUMBER: { label: "ID number", className: "hl-id" },
-  IBAN: { label: "IBAN", className: "hl-iban" },
-  CREDIT_CARD: { label: "Credit card", className: "hl-card" },
-  IP: { label: "IP address", className: "hl-ip" },
-  URL: { label: "URL", className: "hl-url" },
-  CUSTOM: { label: "Custom", className: "hl-custom" },
+  PERSON: { label: TYPE_LABEL.PERSON, className: "hl-person" },
+  EMAIL: { label: TYPE_LABEL.EMAIL, className: "hl-email" },
+  PHONE: { label: TYPE_LABEL.PHONE, className: "hl-phone" },
+  ADDRESS: { label: TYPE_LABEL.ADDRESS, className: "hl-address" },
+  ORG: { label: TYPE_LABEL.ORG, className: "hl-org" },
+  DATE: { label: TYPE_LABEL.DATE, className: "hl-date" },
+  ID_NUMBER: { label: TYPE_LABEL.ID_NUMBER, className: "hl-id" },
+  IBAN: { label: TYPE_LABEL.IBAN, className: "hl-iban" },
+  CREDIT_CARD: { label: TYPE_LABEL.CREDIT_CARD, className: "hl-card" },
+  IP: { label: TYPE_LABEL.IP, className: "hl-ip" },
+  URL: { label: TYPE_LABEL.URL, className: "hl-url" },
+  CUSTOM: { label: TYPE_LABEL.CUSTOM, className: "hl-custom" },
 };
 
 export type Confidence = "high" | "medium" | "low";

@@ -239,3 +239,37 @@ export function validDayMonth(day: number, month: number, year?: number): boolea
   }
   return day <= days;
 }
+
+/**
+ * Spanish Social Security number (NUSS/NAF): province (2 digits), number (8), control (2). The control
+ * is the first part modulo 97, where a number under ten million is read without its leading zero.
+ */
+export function nussOk(digits: string): boolean {
+  const m = /^(\d{2})(\d{8})(\d{2})$/.exec(digits);
+  if (!m?.[1] || !m[2]) return false;
+  const province = Number(m[1]);
+  if (province < 1 || (province > 53 && province !== 66)) return false;
+  const n = Number(m[2]);
+  const base = n < 10_000_000 ? n + province * 10_000_000 : n + province * 100_000_000;
+  return base % 97 === Number(m[3]);
+}
+
+/** Position weights and control letters published by the Spanish land registry (Catastro). */
+const CATASTRO_WEIGHTS = [13, 15, 12, 5, 4, 17, 9, 21, 3, 7, 1];
+const CATASTRO_LETTERS = "MQWERTYUIOPASDFGHJKLBZX";
+
+/** Spanish cadastral reference: 18 characters and two control letters, one per half. */
+export function catastralOk(ref: string): boolean {
+  const m = /^([0-9A-Z]{7})([0-9A-Z]{7})(\d{4})([A-Z])([A-Z])$/.exec(ref);
+  if (!m) return false;
+  // Letters count from A = 1 in the Spanish alphabet, where Ñ takes the place after N.
+  const worth = (c: string): number =>
+    /\d/.test(c) ? Number(c) : c.charCodeAt(0) - 64 + (c > "N" ? 1 : 0);
+  const control = (half: string): string | undefined => {
+    let sum = 0;
+    CATASTRO_WEIGHTS.forEach((w, i) => (sum += w * worth(half[i] ?? "0")));
+    return CATASTRO_LETTERS[sum % 23];
+  };
+  const [, a = "", b = "", unit = "", first, second] = m;
+  return control(a + unit) === first && control(b + unit) === second;
+}

@@ -18,6 +18,12 @@ describe("extended detection (desktop)", () => {
     ]);
   });
 
+  it("does not take the label of the next form field for part of a name", () => {
+    const form = "Ana Ruiz\nDomicilio: calle Mayor";
+    const spans = toSpans(form, [{ start: 0, end: 18, label: "person", score: 0.9 }]);
+    expect(spans.map((s) => form.slice(s.start, s.end))).toEqual(["Ana Ruiz"]);
+  });
+
   it("drops labels it was not asked for and ranges outside the text", () => {
     expect(
       toSpans("short", [

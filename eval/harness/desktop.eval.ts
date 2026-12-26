@@ -7,12 +7,14 @@ import {
   ExtendedDetector,
   type ExtendedEntity,
 } from "../../src/core/ner/extended";
+import { addRepeats } from "../../src/core/repeats";
 import { RulesDetector } from "../../src/core/rules";
 import type { EntityType, Span } from "../../src/core/types";
 
 /**
  * The desktop app's text analysis, end to end, with the app's own code: the rules, the DistilBERT
- * layer and the extended detector, joined by mergeSpans as useDetection does (balanced profile).
+ * layer and the extended detector, joined by mergeSpans as useDetection does (balanced profile), plus
+ * the repeated mentions Workspace adds (`layers` in the output is the result without them).
  *   EVAL_INPUT     dataset .jsonl (id, text)
  *   EVAL_BASE      run.eval.ts output for the same documents (q8): its DistilBERT spans are reused,
  *                  because the model is the slow part and the balanced profile is run.eval.ts's default
@@ -75,7 +77,7 @@ it.skipIf(!input || !base || !extended || !output)("runs the desktop pipeline", 
     if (text === undefined || b === undefined) throw new Error(`no text or baseline for ${id}`);
     const ruleSpans = await rules.detect(text);
     const distilbert = b.model.map(span);
-    const web = mergeSpans([...ruleSpans, ...distilbert]).map(slim);
+    const web = addRepeats(text, mergeSpans([...ruleSpans, ...distilbert])).map(slim);
     if (JSON.stringify(web) !== JSON.stringify(b.merged)) stale++;
 
     // The extended detector as the app builds it, with the native call replaced by the engine's
@@ -87,8 +89,9 @@ it.skipIf(!input || !base || !extended || !output)("runs the desktop pipeline", 
       return Promise.resolve(row.spans as ExtendedEntity[]);
     });
     const ext = await detector.detect(text);
-    const merged = mergeSpans([...ruleSpans, ...distilbert, ...ext]);
-    out.push(JSON.stringify({ id, merged: merged.map(slim) }));
+    const layers = mergeSpans([...ruleSpans, ...distilbert, ...ext]);
+    const merged = addRepeats(text, layers);
+    out.push(JSON.stringify({ id, layers: layers.map(slim), merged: merged.map(slim) }));
   }
   writeFileSync(output ?? "", out.join("\n") + "\n");
   expect(stale, "documents whose baseline no longer matches the current rules and merge").toBe(0);

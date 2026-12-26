@@ -7,8 +7,8 @@ read the numbers as proportions, not as what a phone or a laptop will do.
 
 The rules layer and the page itself are not. With the model off, a keystroke costs about 25 ms to
 draw, the same with 550 or 16,500 characters. The cost is the language model: it runs as
-single-threaded WebAssembly (multi-threading needs cross-origin isolation headers that static
-hosting cannot set, see the worker), about 1.2 s for a short note and several seconds for a page.
+single-threaded WebAssembly (the larger model uses more threads where the host sends the headers for it, see
+`docs/decisions/0018`), about 1.2 s for a short note and several seconds for a page.
 Loading the stored model into a session takes about 9 s after the page opens, in a worker.
 
 ## What was changed

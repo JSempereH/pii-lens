@@ -58,8 +58,24 @@ const rasterizer: Rasterizer = {
 /** Scanned pages: render at about 300 DPI (the sweet spot measured in eval/ocr) and read them. */
 const OCR_SCALE = 300 / 72;
 
+/** A copy of one area of a canvas, and where it was. */
+function cropCanvas(
+  source: HTMLCanvasElement,
+  box: { x: number; y: number; w: number; h: number },
+): { canvas: HTMLCanvasElement; x: number; y: number } {
+  const x = Math.max(0, Math.floor(box.x));
+  const y = Math.max(0, Math.floor(box.y));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.min(source.width, Math.ceil(box.x + box.w)) - x);
+  canvas.height = Math.max(1, Math.min(source.height, Math.ceil(box.y + box.h)) - y);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas is not available in this browser.");
+  ctx.drawImage(source, x, y, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+  return { canvas, x, y };
+}
+
 const pageReader: PageReader = {
-  async read(page, signal) {
+  async read(page, signal, area) {
     const { getOcrEngine, MAX_OCR_SIDE, OCR_LANGUAGES } = await import("../ocr/browser");
     const points = page.getViewport({ scale: 1 });
     const scale = Math.min(OCR_SCALE, MAX_OCR_SIDE / Math.max(points.width, points.height));
@@ -72,15 +88,29 @@ const pageReader: PageReader = {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     await page.render({ canvas, viewport }).promise;
+    const crop = area ? cropCanvas(canvas, toCanvasRect(area, viewport.transform)) : null;
     try {
       const result = await getOcrEngine().recognize(
-        canvas,
+        crop?.canvas ?? canvas,
         OCR_LANGUAGES,
         signal ? { signal } : undefined,
       );
-      return { page: result, scale };
+      if (!crop) return { page: result, scale };
+      const { x, y } = crop;
+      return {
+        page: {
+          width: canvas.width,
+          height: canvas.height,
+          words: result.words.map((w) => ({
+            ...w,
+            box: [w.box[0] + x, w.box[1] + y, w.box[2] + x, w.box[3] + y] as const,
+          })),
+        },
+        scale,
+      };
     } finally {
       canvas.width = 0; // release the bitmap memory right away
+      if (crop) crop.canvas.width = 0;
     }
   },
 };

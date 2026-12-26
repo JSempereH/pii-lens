@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { MaskSegment } from "../core/mask/operators";
 import { editsFromSegments, type LoadedDocument, type RedactionResult } from "../core/documents";
+import { sha256 } from "../core/batch";
 import { openFile } from "../core/open-file";
 
 interface Callbacks {
@@ -17,6 +18,8 @@ interface Callbacks {
  */
 export function useDocumentSession({ onText, onOpened }: Callbacks) {
   const [doc, setDoc] = useState<LoadedDocument | null>(null);
+  /** The file `doc` was read from, for its hash in the certificate. */
+  const source = useRef<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +64,7 @@ export function useDocumentSession({ onText, onOpened }: Callbacks) {
           setDoc(null);
           onText(opened.text);
         } else {
+          source.current = file;
           setDoc(opened.document);
         }
       } catch (err: unknown) {
@@ -94,6 +98,12 @@ export function useDocumentSession({ onText, onOpened }: Callbacks) {
     [doc, keepPages],
   );
 
+  /** SHA-256 of the open file. Computed when asked for, since few exports need it. */
+  const sourceHash = useCallback(
+    async (): Promise<string> => (source.current ? sha256(await source.current.arrayBuffer()) : ""),
+    [],
+  );
+
   const resultFor = (key: string): RedactionResult | null =>
     stored?.key === key ? stored.result : null;
 
@@ -109,5 +119,6 @@ export function useDocumentSession({ onText, onOpened }: Callbacks) {
     cancel,
     exportDocument,
     resultFor,
+    sourceHash,
   };
 }

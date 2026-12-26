@@ -40,6 +40,15 @@ describe("positive cases", () => {
     ["amex", "378282246310005", "CREDIT_CARD", "378282246310005"],
     // ids
     ["dni", "DNI 12345678Z.", "ID_NUMBER", "12345678Z"],
+    ["dni with dots", "con 12.345.678-Z, vecino", "ID_NUMBER", "12.345.678-Z"],
+    ["dni with 7 digits and dots", "y 1.234.567 L.", "ID_NUMBER", "1.234.567 L"],
+    [
+      "phone with non-breaking hyphens",
+      "Tel 612\u2011345\u2011678",
+      "PHONE",
+      "612\u2011345\u2011678",
+    ],
+    ["dni with an en dash", "id 12345678\u2013Z", "ID_NUMBER", "12345678\u2013Z"],
     ["dni dash", "12345678-Z", "ID_NUMBER", "12345678-Z"],
     ["nie", "NIE X1234567L", "ID_NUMBER", "X1234567L"],
     ["cif", "CIF A58818501", "ID_NUMBER", "A58818501"],
@@ -88,6 +97,26 @@ describe("positive cases", () => {
     ["us zip after a state name", "Boulder Creek, California, 95006 |", "ADDRESS", "95006"],
     ["us zip after the country", "Conroe, USA, 77306.", "ADDRESS", "77306"],
     ["postcode canada", "Postcode: K4N 6G3", "ADDRESS", "K4N 6G3"],
+    // Spanish administrative and court documents
+    ["nuss", "NAF 28/12345678/40.", "ID_NUMBER", "28/12345678/40"],
+    ["nuss compact", "Seguridad Social: 281234567840", "ID_NUMBER", "281234567840"],
+    ["plate", "el vehículo matrícula 1234 BCD circulaba", "ID_NUMBER", "1234 BCD"],
+    ["plate compact", "aparcó el 1234BCD allí", "ID_NUMBER", "1234BCD"],
+    ["plate old", "turismo con matrícula M-1234-AB", "ID_NUMBER", "M-1234-AB"],
+    ["catastral", "finca 9872023VH5797S0001WX en", "ADDRESS", "9872023VH5797S0001WX"],
+    [
+      "csv",
+      "Código Seguro de Verificación: Ab3dE-9kLmN_7pQrS2tUv",
+      "ID_NUMBER",
+      "Ab3dE-9kLmN_7pQrS2tUv",
+    ],
+    ["csv short name", "CSV: GEN-1a2b-3c4d-5e6f", "ID_NUMBER", "GEN-1a2b-3c4d-5e6f"],
+    ["nig", "N.I.G.: 28079 00 3 2023 0001234", "ID_NUMBER", "28079 00 3 2023 0001234"],
+    ["case", "Expediente n.º 123/2024 del", "ID_NUMBER", "123/2024"],
+    ["case with letters", "Expte.: SAN-2024/00123,", "ID_NUMBER", "SAN-2024/00123"],
+    ["case court", "Diligencias previas 45/2023", "ID_NUMBER", "45/2023"],
+    ["clinical record", "Historia clínica nº 0034512", "ID_NUMBER", "0034512"],
+    ["policy", "Póliza núm. 12-345678", "ID_NUMBER", "12-345678"],
     // us ssn
     ["us ssn", "his number 550-76-6523 was", "ID_NUMBER", "550-76-6523"],
     // card typed or made up: low confidence
@@ -138,6 +167,14 @@ describe("negative cases (no false alarms on ordinary text)", () => {
     "Item 4821 in room 90210 of the hotel",
     "12345678 a la tienda",
     "50000 Euros de capital",
+    "un consumo de 1000 KWH y 2000 RPM",
+    "Ley 39/2015, de procedimiento administrativo",
+    "el expediente 12 y los autos",
+    "autos de 2024",
+    "28/12345678/41 no supera el control",
+    "9872023VH5797S0001WY no es una referencia",
+    "CSV: descargue el fichero",
+    "los empleados y colegiados",
   ])("%s", (text) => {
     expect(hits(text)).toEqual([]);
   });
@@ -211,6 +248,44 @@ describe("typo tolerance (recall first)", () => {
     const iban = findRuleSpans("ES91 2100 0418 4502 0005 1332").find((s) => s.type === "IBAN");
     expect(iban?.score).toBe(1);
   });
+});
+
+describe("Spanish streets and titled names", () => {
+  const found = (text: string, type: string) =>
+    mergeSpans(findRuleSpans(text))
+      .filter((s) => s.type === type)
+      .map((s) => text.slice(s.start, s.end));
+
+  it.each([
+    ["Vive en calle de los Olmos, 12, 3.º B de Lugo", "calle de los Olmos, 12, 3.º B"],
+    ["en C/ San Roque 4 y", "C/ San Roque 4"],
+    ["AVENIDA DE ANDALUCÍA, 135.", "AVENIDA DE ANDALUCÍA, 135"],
+    ["avenida de Andalucía, n.º 7", "avenida de Andalucía, n.º 7"],
+  ])("finds the street in %s", (text, street) => {
+    expect(found(text, "ADDRESS")).toEqual([street]);
+  });
+
+  it.each(["la plaza de España estaba llena", "calle abajo 12 metros", "Plaza Mayor 2024"])(
+    "leaves %s alone",
+    (text) => {
+      expect(found(text, "ADDRESS")).toEqual([]);
+    },
+  );
+
+  it.each([
+    ["ayuda a D.ª MARÍA DEL CARMEN GARCÍA NÚÑEZ, vecina", "MARÍA DEL CARMEN GARCÍA NÚÑEZ"],
+    ["el procurador D. Ángel Luis de la Fuente Rey interpuso", "Ángel Luis de la Fuente Rey"],
+    ["Doña Rocío Puig firma", "Rocío Puig"],
+  ])("finds the name in %s", (text, name) => {
+    expect(found(text, "PERSON")).toEqual([name]);
+  });
+
+  it.each(["Vitamin D. The patient", "Don Quijote cabalga", "Plan D. Sin cambios"])(
+    "does not read a name in %s",
+    (text) => {
+      expect(found(text, "PERSON")).toEqual([]);
+    },
+  );
 });
 
 describe("offsets", () => {

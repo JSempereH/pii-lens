@@ -79,7 +79,9 @@ if (download) {
       continue;
     }
     if (!RELEASE_URL) {
-      fail("--download needs PII_LENS_MODEL_URL (the folder URL that serves the two files). No release is published yet; see desktop/README.md.");
+      fail(
+        "--download needs PII_LENS_MODEL_URL (the folder URL that serves the two files). No release is published yet; see desktop/README.md.",
+      );
     }
     const url = `${RELEASE_URL}/${name}`;
     console.log(`Downloading ${url}`);

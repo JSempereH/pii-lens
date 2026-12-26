@@ -41,6 +41,24 @@ interface HandPage {
    * is drawn by an appearance stream, not by the page content.
    */
   readonly fields?: readonly HandField[];
+  /** A picture drawn under the content: `matrix` places its unit square on the page. */
+  readonly image?: {
+    readonly jpeg: Uint8Array;
+    readonly px: readonly [number, number];
+    readonly matrix: readonly [number, number, number, number, number, number];
+  };
+}
+
+/**
+ * A scan: lines drawn as a picture (by the browser, so the test makes the image), with ordinary
+ * digital text on top or none at all.
+ */
+export interface ScanFixture {
+  readonly name: string;
+  readonly description: string;
+  readonly lines: readonly (readonly Seg[])[];
+  readonly page: Omit<HandPage, "image">;
+  readonly matrix: readonly [number, number, number, number, number, number];
 }
 
 interface HandField {
@@ -211,6 +229,19 @@ export const HAND_FIXTURES: readonly HandFixture[] = [
     pages: [{ content: `q 1.4 0 0 1.4 -30 -260 cm\n${block(72, 720, STANDARD)}\nQ` }],
   },
   {
+    name: "odd-separators",
+    description: "Identifiers with dots, and words close to the values on both sides",
+    pages: [
+      {
+        content: block(72, 720, [
+          ["DNI ", S("12.345.678-Z"), " in the register."],
+          ["Mail ", S(V.email), " il"],
+          ["Bank ", S(V.iban), " fi"],
+        ]),
+      },
+    ],
+  },
+  {
     name: "multipage",
     description: "Three pages: values on pages 1 and 3, page 2 has none",
     pages: [
@@ -307,14 +338,27 @@ export function handPdf(fx: HandFixture): Uint8Array<ArrayBuffer> {
       return `${String(id)} 0 R`;
     });
     const extra = [
+      // The picture's bytes are written in hexadecimal, so that the file stays plain text.
       p.crop ? `/CropBox [${p.crop.join(" ")}]` : "",
       p.rotate ? `/Rotate ${String(p.rotate)}` : "",
       annots.length > 0 ? `/Annots [${annots.join(" ")}]` : "",
     ].join(" ");
+    let content = p.content;
+    let images = "";
+    if (p.image) {
+      const id = next++;
+      const hex = Array.from(p.image.jpeg, (b) => b.toString(16).padStart(2, "0")).join("") + ">";
+      objs[id] =
+        `<< /Type /XObject /Subtype /Image /Width ${String(p.image.px[0])} /Height ${String(p.image.px[1])} ` +
+        `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] ` +
+        `/Length ${String(hex.length)} >>\nstream\n${hex}\nendstream`;
+      images = `/XObject << /Im ${String(id)} 0 R >>`;
+      content = `q ${p.image.matrix.join(" ")} cm /Im Do Q\n${content}`;
+    }
     objs[pageId] =
       `<< /Type /Page /Parent 2 0 R /MediaBox [${(p.media ?? [0, 0, 612, 792]).join(" ")}] ${extra} ` +
-      `/Resources << /Font ${fonts} >> /Contents ${String(contentId)} 0 R >>`;
-    objs[contentId] = `<< /Length ${String(p.content.length)} >>\nstream\n${p.content}\nendstream`;
+      `/Resources << /Font ${fonts} ${images} >> /Contents ${String(contentId)} 0 R >>`;
+    objs[contentId] = `<< /Length ${String(content.length)} >>\nstream\n${content}\nendstream`;
   });
   objs[2] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${String(fx.pages.length)} >>`;
   if (formFields.length > 0)
@@ -334,6 +378,65 @@ export function handPdf(fx: HandFixture): Uint8Array<ArrayBuffer> {
     out += `${String(offsets[id]).padStart(10, "0")} 00000 n \n`;
   out += `trailer\n<< /Size ${String(objs.length)} /Root 1 0 R >>\nstartxref\n${String(xref)}\n%%EOF\n`;
   return new Uint8Array(new TextEncoder().encode(out));
+}
+
+const STAMP = line(40, 24, ["Signed electronically. Copy checked at the registry office."], {
+  size: 8,
+});
+
+/** The scanned page is 612 x 792 points once displayed. */
+export const SCAN_FIXTURES: readonly ScanFixture[] = [
+  {
+    name: "scan-stamped",
+    description: "Scan of a whole page with one line of digital text on it (a registry stamp)",
+    lines: STANDARD,
+    page: { content: STAMP },
+    matrix: [612, 0, 0, 792, 0, 0],
+  },
+  {
+    name: "scan-in-report",
+    description: "Digital page with a value of its own and a picture of a document in the middle",
+    lines: STANDARD,
+    page: { content: block(72, 740, [["Annex to the report. Contact ", S(V.email2), " for it."]]) },
+    matrix: [400, 0, 0, 518, 106, 150],
+  },
+  {
+    name: "scan-rotated",
+    description: "Scanner output with /Rotate 90 and no text layer",
+    lines: STANDARD,
+    page: { media: [0, 0, 792, 612], rotate: 90, content: "" },
+    matrix: [0, 612, -792, 0, 792, 0],
+  },
+  {
+    name: "scan-cropbox",
+    description: "Scan on a page whose crop box does not start at the origin",
+    lines: STANDARD,
+    page: { media: [0, 0, 712, 892], crop: [60, 80, 672, 872], content: "" },
+    matrix: [612, 0, 0, 792, 60, 80],
+  },
+];
+
+/** The scanned page as HTML of 1224 x 1584 CSS pixels, to be turned into a picture. */
+export function scanHtml(fx: ScanFixture): string {
+  const rows = fx.lines.map(
+    (l) => `<p>${l.map((s) => (typeof s === "string" ? s : `<s->${s.secret}</s->`)).join("")}</p>`,
+  );
+  return `<!doctype html><meta charset="utf-8"><style>
+    body { margin: 0; padding: 140px 110px; background: #fff; color: #0000c0;
+           font: 30px "DejaVu Sans", "Liberation Sans", Arial, sans-serif; }
+    p { margin: 0 0 44px; } s- { color: #f00; }</style>${rows.join("")}`;
+}
+
+export function scanPdf(fx: ScanFixture, jpeg: Uint8Array): Uint8Array<ArrayBuffer> {
+  const image = { jpeg, px: [1224, 1584], matrix: fx.matrix } as const;
+  return handPdf({ ...fx, pages: [{ ...fx.page, image }] });
+}
+
+export function scanSecrets(fx: ScanFixture): string[] {
+  return [
+    ...fx.lines.flatMap((l) => l.flatMap((s) => (typeof s === "string" ? [] : [s.secret]))),
+    ...handSecrets({ ...fx, pages: [fx.page] }),
+  ];
 }
 
 /** The values a hand fixture must hide, as they read in the document text. */

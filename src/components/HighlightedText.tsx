@@ -1,3 +1,4 @@
+import { useT } from "../i18n";
 import type { Span } from "../core/types";
 import { CONFIDENCE_LABEL, confidenceOf, ENTITY_META } from "./entity";
 
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function HighlightedText({ text, spans }: Props) {
+  const t = useT();
   const parts: React.ReactNode[] = [];
   let cursor = 0;
   spans.forEach((span, i) => {
@@ -18,12 +20,18 @@ export function HighlightedText({ text, spans }: Props) {
     parts.push(
       <mark
         key={i}
-        className={`hl hl-in ${meta.className}${span.status === "rejected" ? "hl-rejected" : ""}`}
+        className={`hl hl-in ${meta.className} ${span.status === "rejected" ? "hl-rejected" : ""}`}
         data-testid="highlight"
         data-type={span.type}
         data-confidence={confidence}
         data-status={span.status}
-        title={`${span.status === "rejected" ? "Ignored. " : ""}${meta.label}, ${CONFIDENCE_LABEL[confidence].toLowerCase()} confidence (${String(Math.round(span.score * 100))}%)`}
+        title={t(
+          "{0}{1}, {2} confidence ({3}%)",
+          span.status === "rejected" ? t("Ignored. ") : "",
+          t(meta.label),
+          t(CONFIDENCE_LABEL[confidence]).toLowerCase(),
+          Math.round(span.score * 100),
+        )}
       >
         {text.slice(span.start, span.end)}
       </mark>,

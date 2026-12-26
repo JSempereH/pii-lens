@@ -30,6 +30,25 @@ const RULE_TEXT: Readonly<Record<string, string>> = {
   "id.es-dni": "A Spanish DNI: 8 digits and a control letter. The letter was verified.",
   "id.es-nie": "A Spanish NIE: X, Y or Z, 7 digits and a control letter. The letter was verified.",
   "id.es-cif": "A Spanish company tax number (CIF). The control character was verified.",
+  "id.es-nuss":
+    "A Spanish Social Security number (province, number, control). The control digits were verified.",
+  "id.es-plate": "A Spanish number plate near a word such as matrícula or vehículo.",
+  "id.es-plate-compact": "The shape of a Spanish number plate: four digits and three consonants.",
+  "id.es-plate-old": "An older Spanish number plate near a word such as matrícula or vehículo.",
+  "id.es-catastral": "A Spanish cadastral reference. Both control letters were verified.",
+  "id.es-csv":
+    "The verification code (CSV) of a Spanish electronic document. It can be used to download the original.",
+  "id.es-nig": "A Spanish court identification number (NIG), with its year in the right place.",
+  "id.es-case": "A case number right after a word such as expediente, autos, sentencia or recurso.",
+  "id.es-labelled":
+    "A number right after its label, such as historia clínica, póliza or permiso de conducir.",
+  "address.es-street": "A Spanish street name followed by its number.",
+  "person.es-honorific": "Capitalized words right after D., D.ª, Don or Doña.",
+  "org.es-company": "Capitalized words followed by a Spanish legal form such as S.L. or S.A.",
+  "org.es-public":
+    "A local administration or court (Ayuntamiento, Juzgado, Audiencia…), usually with its place.",
+  "org.es-institution":
+    "A proper name after a word such as Banco, Hospital, Colegio, Universidad or Asociación.",
   "id.de-steuer-id":
     "A German tax identification number (11 digits). The check digit was verified.",
   "id.us-ssn": "A US Social Security number in the 3-2-4 layout, in a valid range.",
@@ -54,13 +73,29 @@ function confidenceNote(score: number, checksum: boolean): string {
   return "Low confidence: this is a loose pattern. Check it before relying on it.";
 }
 
-const describe = (detector: Span["detector"], ruleId: string | undefined): string => {
+/** How a rule was applied, from the prefix of its id ("wrapped.space:phone.international"). */
+const PREFIX_TEXT: Readonly<Record<string, string>> = {
+  repeat: "The same value was found elsewhere in the document.",
+  "wrapped.space": "It was found by reading across a line break.",
+  "wrapped.joined": "It was found by joining a word broken over two lines.",
+  spaced: "It was found by joining letters set wide apart.",
+  "ocr.unwrapped": "It was found by reading across a line break.",
+  "ocr.repaired": "It was found after repairing letters that OCR often confuses with digits.",
+  "ocr.squeezed": "It was found after dropping stray dots that OCR adds to numbers.",
+};
+
+const describe = (detector: Span["detector"], id: string | undefined): string => {
+  const parts = (id ?? "").split(":");
+  const ruleId = parts.pop();
+  const how = parts.flatMap((p) => PREFIX_TEXT[p] ?? []).join(" ");
   switch (detector) {
-    case "rules":
-      return ruleId !== undefined
-        ? (RULE_TEXT[ruleId] ?? "Matched by a pattern rule.")
-        : "Matched by a pattern rule.";
+    case "rules": {
+      const rule = RULE_TEXT[ruleId ?? ""] ?? "Matched by a pattern rule.";
+      return `${rule} ${how}`.trim();
+    }
     case "model":
+      if (how !== "")
+        return `${how} The language model judged that mention to be personal data from its context.`;
       return "The language model reads the sentence and judged this to be a name, organization or place from its context. It does not use a fixed pattern.";
     case "user":
       return "It is on your list of terms to always mask.";

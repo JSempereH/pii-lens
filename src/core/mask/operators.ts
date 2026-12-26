@@ -1,10 +1,13 @@
 import type { EntityType, Span } from "../types";
+import { aepd, isIdentityDocument } from "./aepd";
 import { makeSubstitute } from "./substitute";
 
 export type MaskStrategy =
   | { readonly kind: "redact" }
   | { readonly kind: "tag" }
   | { readonly kind: "substitute" }
+  /** Four digits of an identity document stay, as the Spanish authority recommends. See aepd.ts. */
+  | { readonly kind: "aepd" }
   | { readonly kind: "asterisk"; readonly keepLast: number; readonly char: "*" | "X" };
 
 export type MaskStrategyKind = MaskStrategy["kind"];
@@ -135,6 +138,10 @@ export function applyMask(
         break;
       case "tag":
         output = tagFor(span.type, original);
+        break;
+      case "aepd":
+        output =
+          span.type === "ID_NUMBER" && isIdentityDocument(original) ? aepd(original) : REDACT_BAR;
         break;
       case "asterisk":
         output = asterisk(original, strategy.keepLast, strategy.char);

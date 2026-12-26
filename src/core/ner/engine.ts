@@ -1,5 +1,6 @@
 import type { Span } from "../types";
 import { decodeEntities, softmax, type ThresholdSpec, type WordPrediction } from "./decode";
+import { endBeforeFormLabel } from "./form-labels";
 import { DEFAULT_THRESHOLD, LABEL_TO_TYPE } from "./model";
 import { pretokenize } from "./pretokenize";
 import { isPlausibleModelSpan } from "./plausible";
@@ -141,9 +142,12 @@ export async function detectEntities(
     if (type === undefined) continue;
     const keepLowercase = options.recase === "aggressive";
     if (!isPlausibleModelSpan(text, e.start, e.end, type, { keepLowercase })) continue;
+    // After the check above, so that a shortened name is never dropped for being short.
+    const end = endBeforeFormLabel(text, e.start, e.end);
+    if (end === e.start) continue;
     spans.push({
       start: e.start,
-      end: e.end,
+      end,
       type,
       detector: "model",
       score: Math.round(e.score * 1000) / 1000,

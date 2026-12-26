@@ -5,10 +5,17 @@ import { PROFILES, RECASE_FOR, type Sensitivity } from "./profiles";
 import type { RecaseMode } from "./recase";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
 
+/** How far a slow analysis is. */
+export interface PieceProgress {
+  readonly done: number;
+  readonly total: number;
+  readonly secondsLeft?: number;
+}
+
 export type NerStatus =
   | { readonly state: "off" }
   | { readonly state: "loading"; readonly loaded: number; readonly total: number }
-  | { readonly state: "ready" }
+  | { readonly state: "ready"; readonly piece?: PieceProgress }
   | { readonly state: "error"; readonly message: string; readonly integrity: boolean };
 
 /** The part of a Worker that the client uses. Lets tests inject a fake. */
@@ -112,7 +119,7 @@ export class NerClient {
       signal?.addEventListener(
         "abort",
         () => {
-          if (this.pending.delete(id)) {
+          if (this.settle(id)) {
             worker.postMessage({ kind: "cancel", id });
             reject(new DOMException("Aborted", "AbortError"));
           }
@@ -142,19 +149,35 @@ export class NerClient {
       case "load-error":
         this.fail(message.message, message.integrity);
         break;
+      case "piece":
+        // Pieces of an analysis that was cancelled meanwhile say nothing about the current one.
+        if (this.pending.has(message.id) && this.status.state === "ready") {
+          const { done, total, secondsLeft } = message;
+          this.setStatus({
+            state: "ready",
+            piece: { done, total, ...(secondsLeft === undefined ? {} : { secondsLeft }) },
+          });
+        }
+        break;
       case "result": {
-        const p = this.pending.get(message.id);
-        this.pending.delete(message.id);
+        const p = this.settle(message.id);
         p?.resolve(message.spans);
         break;
       }
       case "detect-error": {
-        const p = this.pending.get(message.id);
-        this.pending.delete(message.id);
+        const p = this.settle(message.id);
         p?.reject(new Error(message.message));
         break;
       }
     }
+  }
+
+  private settle(id: number): Pending | undefined {
+    const p = this.pending.get(id);
+    this.pending.delete(id);
+    if (this.pending.size === 0 && this.status.state === "ready" && this.status.piece)
+      this.setStatus({ state: "ready" });
+    return p;
   }
 
   private fail(message: string, integrity: boolean): void {

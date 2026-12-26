@@ -31,6 +31,9 @@ pub const CHUNK_OVERLAP: usize = 150;
 /// From the model's gliner_config.json.
 const MAX_WIDTH: usize = 12;
 const MAX_WORDS: usize = 384;
+/// Words shared by two windows of a piece with more than `MAX_WORDS` words. More than `MAX_WIDTH`,
+/// so an entity cut by one window is whole in the next.
+const WORDS_OVERLAP: usize = 48;
 const ENT_TOKEN: &str = "<<ENT>>";
 const SEP_TOKEN: &str = "<<SEP>>";
 
@@ -154,30 +157,33 @@ impl Gliner {
         let mut out = Vec::new();
         for (start, end) in chunks(&chars, CHUNK_CHARS, CHUNK_OVERLAP) {
             let piece: String = chars[start..end].iter().collect();
-            for (s, e, label, score) in self.predict_piece(&piece, labels, threshold)? {
-                out.push(Entity {
-                    start: utf16[start + s],
-                    end: utf16[start + e],
-                    label,
-                    score,
-                });
+            let words = split_words(&self.words, &piece);
+            for (from, to) in word_windows(words.len(), MAX_WORDS, WORDS_OVERLAP) {
+                for (s, e, label, score) in
+                    self.predict_words(&words[from..to], labels, threshold)?
+                {
+                    out.push(Entity {
+                        start: utf16[start + s],
+                        end: utf16[start + e],
+                        label,
+                        score,
+                    });
+                }
             }
         }
         Ok(out)
     }
 
-    /// Entities in one piece, as character (code point) offsets into it.
-    fn predict_piece(
+    /// Entities among at most `MAX_WORDS` words, as character (code point) offsets.
+    fn predict_words(
         &mut self,
-        piece: &str,
+        words: &[Word],
         labels: &[String],
         threshold: f32,
     ) -> Result<Vec<(usize, usize, String, f32)>, Error> {
-        let words = split_words(&self.words, piece);
         if words.is_empty() || labels.is_empty() {
             return Ok(Vec::new());
         }
-        let words = &words[..words.len().min(MAX_WORDS)];
         let n = words.len();
 
         let mut input: Vec<String> = Vec::with_capacity(2 * labels.len() + 1 + n);
@@ -265,6 +271,26 @@ impl Gliner {
             .map(|(s, e, c, p)| (words[s].start, words[e].end, labels[c].clone(), p))
             .collect())
     }
+}
+
+/// Ranges of at most `size` words that together cover `n` words.
+///
+/// The Python package drops the words of a piece after the first 384. Ordinary prose never gets
+/// there (1,000 characters are about 200 words), but tables of figures and letter-spaced text do,
+/// because every punctuation mark and every single letter is a word, and what came after was
+/// silently not analysed.
+fn word_windows(n: usize, size: usize, overlap: usize) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    while start < n {
+        let end = n.min(start + size);
+        out.push((start, end));
+        if end == n {
+            break;
+        }
+        start = end - overlap;
+    }
+    out
 }
 
 fn sigmoid(x: f32) -> f32 {
@@ -382,6 +408,13 @@ mod tests {
             (3, 3, 1, 0.8),
         ]);
         assert_eq!(kept, vec![(1, 2, 1, 0.9), (3, 3, 1, 0.8)]);
+    }
+
+    #[test]
+    fn windows_cover_every_word() {
+        assert_eq!(word_windows(0, 384, 48), vec![]);
+        assert_eq!(word_windows(384, 384, 48), vec![(0, 384)]);
+        assert_eq!(word_windows(500, 384, 48), vec![(0, 384), (336, 500)]);
     }
 
     #[test]

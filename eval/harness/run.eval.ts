@@ -9,6 +9,7 @@ import {
   type NerBackend,
 } from "../../src/core/ner/engine";
 import { loadTransformersBackend } from "../../src/core/ner/transformers-backend";
+import { addRepeats } from "../../src/core/repeats";
 import { RulesDetector } from "../../src/core/rules";
 import type { Span } from "../../src/core/types";
 
@@ -16,6 +17,8 @@ import type { Span } from "../../src/core/types";
  * Evaluation harness. Reads a JSONL dataset, runs the REAL detectors and writes
  * one JSON line per document. All settings come from environment variables:
  *   EVAL_INPUT   dataset .jsonl (fields: id, text)
+ * In the output, `merged` is what the app shows and `layers` is the same before repeated mentions
+ * are added (src/core/repeats.ts), so the effect of that step can be measured.
  *   EVAL_OUTPUT  predictions .jsonl
  *   EVAL_DTYPE   q8 | fp16 | fp32 | none (none = rules only)
  *   EVAL_MAXSEQ / EVAL_OVERLAP  optional window size and overlap in tokens (default 512 and 64)
@@ -106,13 +109,16 @@ it.skipIf(!input || !output)("evaluates", async () => {
       }
     }
     const t2 = performance.now();
-    const merged = mergeSpans([...ruleSpans, ...modelSpans]);
+    // What the app shows: the merged layers plus the other mentions of each value.
+    const layers = mergeSpans([...ruleSpans, ...modelSpans]);
+    const merged = addRepeats(doc.text, layers);
     appendFileSync(
       output ?? "",
       JSON.stringify({
         id: doc.id,
         rules: ruleSpans.map(slim),
         model: modelSpans.map(slim),
+        layers: layers.map(slim),
         merged: merged.map(slim),
         ms: { rules: t1 - t0, model: backend ? t2 - t1 : 0 },
         ...(words ? { words } : {}),

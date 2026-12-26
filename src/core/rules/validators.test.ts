@@ -1,4 +1,5 @@
 import {
+  catastralOk,
   cifOk,
   dniLetterOk,
   ibanChecksum,
@@ -7,6 +8,7 @@ import {
   ipv6Ok,
   luhn,
   nieLetterOk,
+  nussOk,
   steuerIdOk,
   validDayMonth,
 } from "./validators";
@@ -18,6 +20,22 @@ describe("luhn", () => {
   );
   it.each(["4111111111111112", "1234567812345678", "", "4111 1111"])("rejects %j", (n) =>
     expect(luhn(n)).toBe(false),
+  );
+});
+
+describe("Spanish Social Security number", () => {
+  it.each(["281234567840", "010012345651"])("accepts %s", (n) => expect(nussOk(n)).toBe(true));
+  it.each(["281234567841", "991234567840", "28123456784", ""])("rejects %j", (n) =>
+    expect(nussOk(n)).toBe(false),
+  );
+});
+
+describe("Spanish cadastral reference", () => {
+  it("accepts a reference with both control letters right", () =>
+    expect(catastralOk("9872023VH5797S0001WX")).toBe(true));
+  it.each(["9872023VH5797S0001WY", "9872024VH5797S0001WX", "9872023VH5797S0001", ""])(
+    "rejects %j",
+    (r) => expect(catastralOk(r)).toBe(false),
   );
 });
 

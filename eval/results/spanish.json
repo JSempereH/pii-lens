@@ -1,0 +1,281 @@
+{
+ "rules only": {
+  "documents": 400,
+  "char_recall": {
+   "value": 0.6887920379886815,
+   "lo": 0.674208869203266,
+   "hi": 0.7015091795456903
+  },
+  "char_precision": {
+   "value": 0.9643715846994535,
+   "lo": 0.9574296895000548,
+   "hi": 0.9703141060260274
+  },
+  "entity_recall": {
+   "value": 0.6934753058450385,
+   "lo": 0.6844748858447488,
+   "hi": 0.7021894548704201
+  },
+  "entity_precision": {
+   "value": 0.9616713792020107,
+   "lo": 0.955045871559633,
+   "hi": 0.9670602858918583
+  },
+  "kinds": {
+   "case": {
+    "values": 414,
+    "covered": 1
+   },
+   "catastral": {
+    "values": 45,
+    "covered": 1
+   },
+   "csv": {
+    "values": 90,
+    "covered": 1
+   },
+   "date": {
+    "values": 400,
+    "covered": 1
+   },
+   "dni": {
+    "values": 314,
+    "covered": 1
+   },
+   "email": {
+    "values": 131,
+    "covered": 1
+   },
+   "employee": {
+    "values": 55,
+    "covered": 1
+   },
+   "iban": {
+    "values": 196,
+    "covered": 1
+   },
+   "nig": {
+    "values": 55,
+    "covered": 1
+   },
+   "nuss": {
+    "values": 100,
+    "covered": 1
+   },
+   "org": {
+    "values": 410,
+    "covered": 1
+   },
+   "passport": {
+    "values": 45,
+    "covered": 1
+   },
+   "person": {
+    "values": 1177,
+    "covered": 0.18181818181818182
+   },
+   "phone": {
+    "values": 141,
+    "covered": 1
+   },
+   "plate": {
+    "values": 110,
+    "covered": 1
+   },
+   "street": {
+    "values": 345,
+    "covered": 1
+   },
+   "town": {
+    "values": 386,
+    "covered": 0.11658031088082901
+   }
+  }
+ },
+ "browser": {
+  "documents": 400,
+  "char_recall": {
+   "value": 0.9715475183763742,
+   "lo": 0.9655939589849629,
+   "hi": 0.9772668090203636
+  },
+  "char_precision": {
+   "value": 0.9601059384682634,
+   "lo": 0.9550319530316413,
+   "hi": 0.9647998803395366
+  },
+  "entity_recall": {
+   "value": 0.9646579066606252,
+   "lo": 0.9589637780834479,
+   "hi": 0.9698795180722891
+  },
+  "entity_precision": {
+   "value": 0.9351128472222222,
+   "lo": 0.9276116168183789,
+   "hi": 0.9413846494138465
+  },
+  "kinds": {
+   "case": {
+    "values": 414,
+    "covered": 1
+   },
+   "catastral": {
+    "values": 45,
+    "covered": 1
+   },
+   "csv": {
+    "values": 90,
+    "covered": 1
+   },
+   "date": {
+    "values": 400,
+    "covered": 1
+   },
+   "dni": {
+    "values": 314,
+    "covered": 1
+   },
+   "email": {
+    "values": 131,
+    "covered": 1
+   },
+   "employee": {
+    "values": 55,
+    "covered": 1
+   },
+   "iban": {
+    "values": 196,
+    "covered": 1
+   },
+   "nig": {
+    "values": 55,
+    "covered": 1
+   },
+   "nuss": {
+    "values": 100,
+    "covered": 1
+   },
+   "org": {
+    "values": 410,
+    "covered": 1
+   },
+   "passport": {
+    "values": 45,
+    "covered": 1
+   },
+   "person": {
+    "values": 1177,
+    "covered": 0.8997451146983857
+   },
+   "phone": {
+    "values": 141,
+    "covered": 1
+   },
+   "plate": {
+    "values": 110,
+    "covered": 1
+   },
+   "street": {
+    "values": 345,
+    "covered": 1
+   },
+   "town": {
+    "values": 386,
+    "covered": 0.9870466321243523
+   }
+  }
+ },
+ "browser, larger model": {
+  "documents": 150,
+  "char_recall": {
+   "value": 0.9992565809481972,
+   "lo": 0.9982479194042926,
+   "hi": 0.999933063355534
+  },
+  "char_precision": {
+   "value": 0.94602981636701,
+   "lo": 0.9384231728371379,
+   "hi": 0.9537211155378486
+  },
+  "entity_recall": {
+   "value": 0.9863420427553444,
+   "lo": 0.9813548788067122,
+   "hi": 0.9918414918414918
+  },
+  "entity_precision": {
+   "value": 0.955794504181601,
+   "lo": 0.9476190476190476,
+   "hi": 0.9641057934508817
+  },
+  "kinds": {
+   "case": {
+    "values": 157,
+    "covered": 1
+   },
+   "catastral": {
+    "values": 26,
+    "covered": 1
+   },
+   "csv": {
+    "values": 44,
+    "covered": 1
+   },
+   "date": {
+    "values": 150,
+    "covered": 1
+   },
+   "dni": {
+    "values": 118,
+    "covered": 1
+   },
+   "email": {
+    "values": 58,
+    "covered": 1
+   },
+   "employee": {
+    "values": 19,
+    "covered": 1
+   },
+   "iban": {
+    "values": 71,
+    "covered": 1
+   },
+   "nig": {
+    "values": 20,
+    "covered": 1
+   },
+   "nuss": {
+    "values": 37,
+    "covered": 1
+   },
+   "org": {
+    "values": 160,
+    "covered": 1
+   },
+   "passport": {
+    "values": 18,
+    "covered": 1
+   },
+   "person": {
+    "values": 453,
+    "covered": 0.9977924944812362
+   },
+   "phone": {
+    "values": 44,
+    "covered": 1
+   },
+   "plate": {
+    "values": 32,
+    "covered": 1
+   },
+   "street": {
+    "values": 131,
+    "covered": 1
+   },
+   "town": {
+    "values": 146,
+    "covered": 1
+   }
+  }
+ }
+}

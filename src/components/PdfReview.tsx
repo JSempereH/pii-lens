@@ -1,3 +1,4 @@
+import { useT } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { PdfLayout } from "../core/documents";
 import { explainSpan } from "../core/explain";
@@ -27,6 +28,8 @@ interface Props {
   readonly onEdit: (edit: SpanEdit) => void;
   /** Drops every manual edit that concerns this range. */
   readonly onReset: (range: Range) => void;
+  /** A finding to select and scroll to. A new object asks again, even for the same one. */
+  readonly focus?: Range | null;
 }
 
 /** One box on a page: a finding's boxes after joining the ones on a line. */
@@ -126,6 +129,7 @@ function PdfPageView({
   onChangeBox,
   onDraw,
 }: PageViewProps) {
+  const t = useT();
   const holder = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [visible, setVisible] = useState(false);
@@ -295,9 +299,10 @@ function PdfPageView({
               key={`${key}-${String(b.rect.x0)}-${String(b.rect.y0)}`}
               role="button"
               tabIndex={0}
-              aria-label={`${off ? "Not masked" : "Masked"}: ${meta.label}. ${tag}`}
+              aria-label={`${off ? t("Not masked") : t("Masked")}: ${t(meta.label)}. ${tag}`}
               aria-pressed={isSelected}
               data-testid="pdf-box"
+              data-key={key}
               data-type={b.span.type}
               data-status={b.span.status}
               data-selected={isSelected}
@@ -372,17 +377,18 @@ function Inspector({
   readonly onRestore: () => void;
   readonly onReset: () => void;
 }) {
+  const t = useT();
   const hidden = (range: Range): string => text.slice(range.start, range.end).replace(/\s+/g, " ");
   return (
     <aside
       className="glass space-y-4 p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-auto"
-      aria-label="Box details"
+      aria-label={t("Box details")}
       data-testid="pdf-inspector"
     >
       {live ? (
         <div>
           <p className="text-xs font-semibold tracking-wide text-slate-400 uppercase">
-            This box would hide
+            {t("This box would hide")}
           </p>
           <p className="mt-1 font-mono text-sm break-words text-white" data-testid="pdf-live-text">
             {hidden(live)}
@@ -390,11 +396,11 @@ function Inspector({
         </div>
       ) : span === null ? (
         <div className="space-y-2 text-sm leading-6 text-slate-400">
-          <p className="font-medium text-slate-200">Click a box to see why it is there.</p>
+          <p className="font-medium text-slate-200">{t("Click a box to see why it is there.")}</p>
           <ul className="list-disc space-y-1 pl-5">
-            <li>Drag a box to move it, drag its handles to resize it.</li>
-            <li>Drag on an empty part of the page to hide something that was missed.</li>
-            <li>The text a box hides is always shown here while you drag.</li>
+            <li>{t("Drag a box to move it, drag its handles to resize it.")}</li>
+            <li>{t("Drag on an empty part of the page to hide something that was missed.")}</li>
+            <li>{t("The text a box hides is always shown here while you drag.")}</li>
           </ul>
         </div>
       ) : (
@@ -437,6 +443,7 @@ function SpanDetails({
   readonly onRestore: () => void;
   readonly onReset: () => void;
 }) {
+  const t = useT();
   const why = explainSpan(span);
   const value = text.slice(span.start, span.end).replace(/\s+/g, " ");
   const off = span.status === "rejected";
@@ -447,29 +454,29 @@ function SpanDetails({
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-xs font-semibold tracking-wide text-slate-400 uppercase">Hides</p>
+        <p className="text-xs font-semibold tracking-wide text-slate-400 uppercase">{t("Hides")}</p>
         <p className="mt-1 font-mono text-sm break-words text-white" data-testid="pdf-value">
           {value}
         </p>
         <p className="mt-1 text-xs text-slate-400">
-          {off ? "Not masked. It stays visible in the output." : "Becomes"}{" "}
+          {off ? t("Not masked. It stays visible in the output.") : t("Becomes")}{" "}
           {!off && <span className="font-mono text-slate-200">{tag}</span>}
         </p>
       </div>
       <div>
-        <p className="text-xs font-semibold tracking-wide text-slate-400 uppercase">Why</p>
+        <p className="text-xs font-semibold tracking-wide text-slate-400 uppercase">{t("Why")}</p>
         <p className="mt-1 text-sm font-medium text-slate-100" data-testid="pdf-why-source">
-          {why.source}
+          {t(why.source)}
         </p>
-        <p className="mt-1 text-sm leading-6 text-slate-300">{why.detail}</p>
+        <p className="mt-1 text-sm leading-6 text-slate-300">{t(why.detail)}</p>
         <p className="mt-1 text-xs leading-5 text-slate-400">
-          {why.confidence}
+          {t(why.confidence)}
           {confidence !== null &&
-            ` (${CONFIDENCE_LABEL[confidence]}, ${String(Math.round(span.score * 100))}%)`}
+            ` (${t(CONFIDENCE_LABEL[confidence])}, ${String(Math.round(span.score * 100))}%)`}
         </p>
       </div>
       <label className="block text-xs text-slate-400">
-        Type
+        {t("Type")}
         <select
           className="field mt-1 w-full"
           value={span.type}
@@ -478,9 +485,9 @@ function SpanDetails({
             onType(e.target.value as EntityType);
           }}
         >
-          {ENTITY_TYPES.map((t) => (
-            <option key={t} value={t}>
-              {ENTITY_META[t].label}
+          {ENTITY_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {t(ENTITY_META[type].label)}
             </option>
           ))}
         </select>
@@ -488,16 +495,16 @@ function SpanDetails({
       <div className="flex flex-wrap gap-2">
         {off ? (
           <button type="button" className="btn-primary !px-3 !py-1.5 !text-xs" onClick={onRestore}>
-            Mask again
+            {t("Mask again")}
           </button>
         ) : (
           <button type="button" className="btn-ghost !px-3 !py-1.5 !text-xs" onClick={onReject}>
-            Don’t mask this
+            {t("Don’t mask this")}
           </button>
         )}
         {edited && (
           <button type="button" className="btn-ghost !px-3 !py-1.5 !text-xs" onClick={onReset}>
-            Undo my changes
+            {t("Undo my changes")}
           </button>
         )}
       </div>
@@ -505,7 +512,17 @@ function SpanDetails({
   );
 }
 
-export function PdfReview({ layout, text, spans, labels, edits, onEdit, onReset }: Props) {
+export function PdfReview({
+  layout,
+  text,
+  spans,
+  labels,
+  edits,
+  onEdit,
+  onReset,
+  focus = null,
+}: Props) {
+  const t = useT();
   const [loaded, setLoaded] = useState<{ doc: PdfDocument; pages: PageInfo[] } | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -514,6 +531,17 @@ export function PdfReview({ layout, text, spans, labels, edits, onEdit, onReset 
   const [newType, setNewType] = useState<EntityType>("CUSTOM");
   const [width, setWidth] = useState(720);
   const column = useRef<HTMLDivElement>(null);
+  const [lastFocus, setLastFocus] = useState<Range | null>(null);
+  if (focus !== lastFocus) {
+    setLastFocus(focus);
+    if (focus) setSelected(spanKey(focus));
+  }
+  useEffect(() => {
+    if (!focus) return;
+    column.current
+      ?.querySelector(`[data-key="${spanKey(focus)}"]`)
+      ?.scrollIntoView({ block: "center" });
+  }, [focus]);
 
   useEffect(() => {
     let close: (() => Promise<void>) | undefined;
@@ -628,17 +656,21 @@ export function PdfReview({ layout, text, spans, labels, edits, onEdit, onReset 
   const active = spans.filter((s) => s.status !== "rejected").length;
 
   return (
-    <section className="glass p-5" aria-label="Review boxes" data-testid="pdf-review">
+    <section className="glass p-5" aria-label={t("Review boxes")} data-testid="pdf-review">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-white">Review the boxes on the document</h3>
+          <h3 className="text-sm font-semibold text-white">
+            {t("Review the boxes on the document")}
+          </h3>
           <p className="text-xs text-slate-400">
-            {active} {active === 1 ? "area" : "areas"} will be covered. The black boxes appear in
-            the export; here they are shown see-through so you can check what is under them.
+            {active} {active === 1 ? t("area") : t("areas")}
+            {t(
+              " will be covered. The black boxes appear in the export; here they are shown see-through so you can check what is under them.",
+            )}
           </p>
         </div>
         <label className="flex items-center gap-2 text-xs text-slate-400">
-          Type of boxes you draw
+          {t("Type of boxes you draw")}
           <select
             className="field !py-1"
             value={newType}
@@ -665,7 +697,7 @@ export function PdfReview({ layout, text, spans, labels, edits, onEdit, onReset 
             </p>
           )}
           {failed === null && loaded === null && (
-            <p className="text-sm text-slate-400">Loading pages…</p>
+            <p className="text-sm text-slate-400">{t("Loading pages…")}</p>
           )}
           {loaded?.pages.map((info, i) => (
             <PdfPageView

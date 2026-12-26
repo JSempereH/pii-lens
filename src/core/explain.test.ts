@@ -16,6 +16,17 @@ describe("explainSpan", () => {
     expect(why.source).toBe("Rule email.basic");
     expect(why.detail).toMatch(/email address/i);
     expect(RULES_VERSION).toBeTruthy();
+    // Prefixed rules keep the explanation of the rule and say how it was applied.
+    const wrapped = explainSpan({
+      start: 0,
+      end: 1,
+      type: "EMAIL",
+      detector: "rules",
+      score: 0.9,
+      status: "pending",
+      ruleId: "wrapped.joined:email.basic",
+    });
+    expect(wrapped.detail).toMatch(/email address.*joining a word broken over two lines/);
   });
 
   it("has a description for every rule the engine can produce", async () => {

@@ -20,6 +20,16 @@ const SHAPES: Record<string, string> = {
   "iban-like": "ES" + "12 ".repeat(N / 3),
   pluses: "+".repeat(N),
   "spaced digits": "1 ".repeat(N / 2),
+  "capitalized words after a title": "D. " + "Aa ".repeat(N / 3),
+  "titles without a name": "D. ".repeat(N / 3),
+  "streets without a number": "calle Real ".repeat(N / 11),
+  "case words without a number": "expediente n.º ".repeat(N / 15),
+  "letters after a code word": "CSV: " + "A".repeat(N),
+  "capitalized words without a legal form": "Talleres ".repeat(N / 9),
+  "capitalized words and particles": "Casa de la ".repeat(N / 11),
+  "dotted initials": "A. ".repeat(N / 3),
+  "courts without a place": "Juzgado de lo Social n.º 1 de ".repeat(N / 30),
+  "institutions without a name": "Hospital Universitario de la ".repeat(N / 29),
   parentheses: "(".repeat(N),
 };
 const LIMIT_MS = 3000;
